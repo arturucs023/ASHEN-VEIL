@@ -65,6 +65,9 @@ func _initialize() -> void:
 	_projectile("projectile_wave__placeholder.png")
 	_tablet("tablet__placeholder.png")
 	_particle("particle_spark__placeholder.png")
+	_portal("portal__placeholder.png")
+	_weapon_sword("weapon_sword__placeholder.png")
+	_weapon_spear("weapon_spear__placeholder.png")
 	_game_icon()
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
@@ -593,3 +596,78 @@ func _particle(filename: String) -> void:
 	_px(image, 0, 1, Color(1, 1, 1, 0.5))
 	_px(image, 3, 2, Color(1, 1, 1, 0.5))
 	_save(image, OUT_VFX + filename)
+
+
+func _portal(filename: String) -> void:
+	var image := Image.create(48, 64, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var stone := Color("#3f444b")
+	var stone_light := Color("#656b73")
+	var void_color := Color("#0b0a12")
+	var glow := Color("#8a6ab0")
+	var glow_light := Color("#c9a8e8")
+
+	# Pillars.
+	_rect(image, 5, 18, 8, 44, stone)
+	_rect(image, 35, 18, 8, 44, stone)
+	_rect(image, 5, 18, 2, 44, stone_light)
+	_rect(image, 35, 18, 2, 44, stone_light)
+	# Arch.
+	for y in range(8, 19):
+		var t := float(y - 8) / 10.0
+		var half := int(lerpf(13.0, 19.0, t))
+		_hline(image, 24 - half, 24 + half, y, stone)
+	# Inner void.
+	for y in range(16, 59):
+		var t := float(y - 16) / 42.0
+		var half := int(lerpf(11.0, 14.0, sin(t * PI)))
+		_hline(image, 24 - half, 24 + half, y, void_color)
+	# Glow rim.
+	for y in range(16, 59):
+		var t := float(y - 16) / 42.0
+		var half := int(lerpf(11.0, 14.0, sin(t * PI)))
+		_px(image, 24 - half, y, glow)
+		_px(image, 24 + half, y, glow)
+	for i in range(10):
+		var angle := lerpf(PI, TAU, float(i) / 9.0)
+		_px(image, 24 + int(cos(angle) * 13.0), 17 + int(sin(angle) * 5.0), glow_light)
+	# Steps.
+	_rect(image, 2, 60, 44, 4, Color("#2a2b2e"))
+	_rect(image, 6, 58, 36, 3, stone)
+	# Runes.
+	for i in range(4):
+		_px(image, 9, 28 + i * 7, glow_light)
+		_px(image, 38, 28 + i * 7, glow_light)
+	_save(image, OUT_ENV + filename)
+
+
+func _weapon_sword(filename: String) -> void:
+	var image := Image.create(32, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	# Blade.
+	_hline(image, 8, 29, 3, BLADE)
+	_hline(image, 8, 29, 4, BLADE_LIGHT)
+	_hline(image, 8, 28, 2, Color("#8a8a86"))
+	_px(image, 30, 3, BLADE_LIGHT)
+	# Guard.
+	_rect(image, 6, 1, 2, 6, BELL)
+	# Grip.
+	_rect(image, 1, 3, 5, 2, Color("#3a2a1e"))
+	_px(image, 0, 3, BELL_LIGHT)
+	_save(image, OUT_ENV + filename)
+
+
+func _weapon_spear(filename: String) -> void:
+	var image := Image.create(48, 6, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	# Shaft.
+	_hline(image, 2, 40, 2, Color("#4a3524"))
+	_hline(image, 2, 40, 3, Color("#6a4a2e"))
+	# Spear head.
+	_hline(image, 41, 46, 2, BLADE)
+	_hline(image, 41, 46, 3, BLADE_LIGHT)
+	_px(image, 47, 2, BLADE_LIGHT)
+	_px(image, 47, 3, BLADE)
+	# Binding.
+	_rect(image, 38, 1, 3, 4, BELL)
+	_save(image, OUT_ENV + filename)

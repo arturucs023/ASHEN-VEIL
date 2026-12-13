@@ -34,6 +34,7 @@ func _run() -> void:
 
 	await _test_light_attack()
 	await _test_jump_height()
+	await _test_collisions()
 	await _test_block()
 	await _test_parry()
 
@@ -154,6 +155,29 @@ func _test_parry() -> void:
 	_attack_dummy.reset()
 
 
+func _test_collisions() -> void:
+	_reset_actors(Vector2(200.0, 240.0), 1)
+	for _i in range(30):
+		await physics_frame
+
+	if not _player.is_on_floor():
+		_fail("El jugador no colisiona con el suelo.")
+
+	_player.global_position = Vector2(-250.0, 240.0)
+	await physics_frame
+	Input.action_press("move_left")
+	for _i in range(60):
+		await physics_frame
+	Input.action_release("move_left")
+
+	if _player.global_position.x < -265.0:
+		_fail("El jugador atravesó la pared izquierda (x=%.1f)." % _player.global_position.x)
+	if (_player.collision_mask & 4) == 0:
+		_fail("El jugador no colisiona con la capa de enemigos.")
+	if (_dummy.collision_mask & 2) == 0:
+		_fail("El dummy no colisiona con la capa del jugador.")
+
+
 func _reset_actors(player_position: Vector2, facing_direction: int) -> void:
 	Input.action_release("block")
 	Input.action_release("parry")
@@ -173,8 +197,8 @@ func _fail(message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("  PASS  combat_flow (attack, jump height, block, parry)")
-		print("Integration tests: 4 passed | 0 failed")
+		print("  PASS  combat_flow (attack, jump height, collisions, block, parry)")
+		print("Integration tests: 5 passed | 0 failed")
 		quit(0)
 	else:
 		print("Integration tests: 0 passed | %d failed" % _failures.size())

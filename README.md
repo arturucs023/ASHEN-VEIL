@@ -123,7 +123,8 @@ La estructura completa y las reglas de dependencia están en [TECHNICAL_DESIGN.m
 - [ROADMAP.md](ROADMAP.md) — fases, objetivos y criterios de salida.
 - [CHANGELOG.md](CHANGELOG.md) — historial de cambios.
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md) — convenciones de código, nombres, tests y Git.
-- [PHASE_0_REPORT.md](PHASE_0_REPORT.md) — informe de la fase actual.
+- [assets/audio/CREDITS.md](assets/audio/CREDITS.md) — procedencia y licencias del audio CC0.
+- [AUTONOMOUS_PROGRESS.md](AUTONOMOUS_PROGRESS.md) — estado consolidado y próximos pasos.
 
 ## 10. Licencia
 

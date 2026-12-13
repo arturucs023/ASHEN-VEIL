@@ -81,7 +81,7 @@ func _ready() -> void:
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null:
 		game_state.set_playtime_tracking(true)
-	GameServices.play_ambience(self, region_id)
+	GameServices.play_region_music(self, region_id)
 
 
 func _process(_delta: float) -> void:

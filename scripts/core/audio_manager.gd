@@ -1,46 +1,48 @@
 extends Node
 
 ## Audio service. Registered as an autoload named "Audio".
-## Original procedural WAV placeholders live in assets/audio and are replaced
-## by final audio later without changing call sites.
+## SFX and music are CC0 assets from Kenney and 3D Valley/OpenGameArt.
+## See assets/audio/CREDITS.md.
 
 const SFX := {
-	&"swing_light": preload("res://assets/audio/sfx/sfx_swing_light.wav"),
-	&"swing_heavy": preload("res://assets/audio/sfx/sfx_swing_heavy.wav"),
-	&"hit_flesh": preload("res://assets/audio/sfx/sfx_hit_flesh.wav"),
-	&"hit_metal": preload("res://assets/audio/sfx/sfx_hit_metal.wav"),
-	&"parry": preload("res://assets/audio/sfx/sfx_parry.wav"),
-	&"block": preload("res://assets/audio/sfx/sfx_block.wav"),
-	&"dodge": preload("res://assets/audio/sfx/sfx_dodge.wav"),
-	&"footstep": preload("res://assets/audio/sfx/sfx_footstep.wav"),
-	&"jump": preload("res://assets/audio/sfx/sfx_jump.wav"),
-	&"land": preload("res://assets/audio/sfx/sfx_land.wav"),
-	&"checkpoint": preload("res://assets/audio/sfx/sfx_checkpoint.wav"),
-	&"pickup": preload("res://assets/audio/sfx/sfx_pickup.wav"),
-	&"death": preload("res://assets/audio/sfx/sfx_death.wav"),
-	&"projectile": preload("res://assets/audio/sfx/sfx_projectile.wav"),
-	&"ui_click": preload("res://assets/audio/sfx/sfx_ui_click.wav"),
+	&"swing_light": preload("res://assets/audio/sfx/sfx_swing_light.ogg"),
+	&"swing_heavy": preload("res://assets/audio/sfx/sfx_swing_heavy.ogg"),
+	&"hit_flesh": preload("res://assets/audio/sfx/sfx_hit_flesh.ogg"),
+	&"hit_metal": preload("res://assets/audio/sfx/sfx_hit_metal.ogg"),
+	&"parry": preload("res://assets/audio/sfx/sfx_parry.ogg"),
+	&"block": preload("res://assets/audio/sfx/sfx_block.ogg"),
+	&"dodge": preload("res://assets/audio/sfx/sfx_dodge.ogg"),
+	&"footstep": preload("res://assets/audio/sfx/sfx_footstep.ogg"),
+	&"jump": preload("res://assets/audio/sfx/sfx_jump.ogg"),
+	&"land": preload("res://assets/audio/sfx/sfx_land.ogg"),
+	&"checkpoint": preload("res://assets/audio/sfx/sfx_checkpoint.ogg"),
+	&"pickup": preload("res://assets/audio/sfx/sfx_pickup.ogg"),
+	&"death": preload("res://assets/audio/sfx/sfx_death.ogg"),
+	&"projectile": preload("res://assets/audio/sfx/sfx_projectile.ogg"),
+	&"ui_click": preload("res://assets/audio/sfx/sfx_ui_click.ogg"),
+	&"gate": preload("res://assets/audio/sfx/sfx_gate.ogg"),
 }
 
-const AMBIENCE := {
-	&"hub": preload("res://assets/audio/ambience/amb_hub.wav"),
-	&"marchitas": preload("res://assets/audio/ambience/amb_marchitas.wav"),
-	&"catedral": preload("res://assets/audio/ambience/amb_catedral.wav"),
-	&"catacumbas": preload("res://assets/audio/ambience/amb_catacumbas.wav"),
-	&"bosque": preload("res://assets/audio/ambience/amb_bosque.wav"),
-	&"fortaleza": preload("res://assets/audio/ambience/amb_fortaleza.wav"),
-	&"reino_sumergido": preload("res://assets/audio/ambience/amb_reino.wav"),
-	&"santuario": preload("res://assets/audio/ambience/amb_santuario.wav"),
+const REGION_MUSIC := {
+	&"hub": preload("res://assets/audio/music/music_hub.mp3"),
+	&"marchitas": preload("res://assets/audio/music/music_marchitas.mp3"),
+	&"catedral": preload("res://assets/audio/music/music_catedral.mp3"),
+	&"catacumbas": preload("res://assets/audio/music/music_catacumbas.mp3"),
+	&"bosque": preload("res://assets/audio/music/music_bosque.mp3"),
+	&"fortaleza": preload("res://assets/audio/music/music_fortaleza.mp3"),
+	&"reino_sumergido": preload("res://assets/audio/music/music_reino.mp3"),
+	&"santuario": preload("res://assets/audio/music/music_santuario.mp3"),
 }
 
-const BOSS_MUSIC := preload("res://assets/audio/music/mus_boss.wav")
+const BOSS_MUSIC := preload("res://assets/audio/music/music_boss.mp3")
+const MENU_MUSIC := preload("res://assets/audio/music/music_menu.mp3")
 const SFX_POOL_SIZE := 10
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _pool_index: int = 0
-var _ambience_player: AudioStreamPlayer
+var _region_player: AudioStreamPlayer
 var _music_player: AudioStreamPlayer
-var _current_ambience: StringName = &""
+var _current_region_music: StringName = &""
 var _current_music: StringName = &""
 
 
@@ -49,9 +51,7 @@ func _ready() -> void:
 	_ensure_bus("SFX")
 	_ensure_bus("Ambience")
 	_ensure_bus("Music")
-	_add_reverb("SFX", 0.45, 0.22)
-	_add_reverb("Ambience", 0.65, 0.35)
-	_add_reverb("Music", 0.55, 0.25)
+	_add_reverb("SFX", 0.35, 0.16)
 
 	for _i in range(SFX_POOL_SIZE):
 		var player := AudioStreamPlayer.new()
@@ -59,10 +59,10 @@ func _ready() -> void:
 		add_child(player)
 		_sfx_pool.append(player)
 
-	_ambience_player = AudioStreamPlayer.new()
-	_ambience_player.bus = "Ambience"
-	_ambience_player.finished.connect(_on_ambience_finished)
-	add_child(_ambience_player)
+	_region_player = AudioStreamPlayer.new()
+	_region_player.bus = "Ambience"
+	_region_player.finished.connect(_on_region_music_finished)
+	add_child(_region_player)
 
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = "Music"
@@ -81,15 +81,16 @@ func play_sfx(sfx_id: StringName, pitch_variation: float = 0.04) -> void:
 	player.play()
 
 
-func play_ambience(region_id: StringName) -> void:
-	if _current_ambience == region_id and _ambience_player.playing:
+func play_region_music(region_id: StringName) -> void:
+	if _current_region_music == region_id and _region_player.playing:
 		return
-	var stream := AMBIENCE.get(region_id, AMBIENCE[&"marchitas"]) as AudioStream
+	var stream := REGION_MUSIC.get(region_id, REGION_MUSIC[&"marchitas"]) as AudioStream
 	if stream == null:
 		return
-	_current_ambience = region_id
-	_ambience_player.stream = stream
-	_ambience_player.play()
+	_current_region_music = region_id
+	_region_player.stream = stream
+	_region_player.stream_paused = false
+	_region_player.play()
 
 
 func play_boss_music() -> void:
@@ -98,6 +99,7 @@ func play_boss_music() -> void:
 	_current_music = &"boss"
 	_music_player.stream = BOSS_MUSIC
 	_music_player.play()
+	_region_player.stream_paused = true
 
 
 func stop_boss_music() -> void:
@@ -105,6 +107,17 @@ func stop_boss_music() -> void:
 		return
 	_current_music = &""
 	_music_player.stop()
+	if _region_player.stream != null:
+		_region_player.stream_paused = false
+
+
+func play_menu_music() -> void:
+	if _current_music == &"menu" and _music_player.playing:
+		return
+	_current_music = &"menu"
+	_region_player.stop()
+	_music_player.stream = MENU_MUSIC
+	_music_player.play()
 
 
 func set_bus_volume(bus_name: String, linear: float) -> void:
@@ -122,9 +135,9 @@ func get_bus_volume(bus_name: String) -> float:
 	return db_to_linear(AudioServer.get_bus_volume_db(index))
 
 
-func _on_ambience_finished() -> void:
-	if _current_ambience != &"":
-		_ambience_player.play()
+func _on_region_music_finished() -> void:
+	if _current_region_music != &"" and _current_music != &"boss":
+		_region_player.play()
 
 
 func _on_music_finished() -> void:
@@ -160,9 +173,9 @@ func _exit_tree() -> void:
 	for player in _sfx_pool:
 		player.stop()
 		player.stream = null
-	if _ambience_player != null:
-		_ambience_player.stop()
-		_ambience_player.stream = null
+	if _region_player != null:
+		_region_player.stop()
+		_region_player.stream = null
 	if _music_player != null:
 		_music_player.stop()
 		_music_player.stream = null

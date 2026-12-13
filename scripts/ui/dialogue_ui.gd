@@ -11,6 +11,7 @@ extends CanvasLayer
 var _lines: Array[String] = []
 var _index: int = 0
 var _opened_at_msec: int = 0
+var _closed_at_msec: int = 0
 
 
 func _ready() -> void:
@@ -20,6 +21,10 @@ func _ready() -> void:
 	var settings := get_node_or_null("/root/Settings")
 	if settings != null and settings.has_signal("changed"):
 		settings.changed.connect(_apply_text_scale)
+
+
+func can_interact() -> bool:
+	return not panel.visible and Time.get_ticks_msec() >= _closed_at_msec + 250
 
 
 func _apply_text_scale() -> void:
@@ -65,6 +70,7 @@ func _advance() -> void:
 
 func _close() -> void:
 	panel.visible = false
+	_closed_at_msec = Time.get_ticks_msec()
 	_lines.clear()
 	get_tree().paused = false
 

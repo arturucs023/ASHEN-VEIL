@@ -20,6 +20,8 @@ const GRAVITY := 920.0
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var health: HealthComponent = $HealthComponent
 @onready var sight: RayCast2D = $Sight
+@onready var weapon_pivot: Node2D = $WeaponPivot
+@onready var slash_sprite: Sprite2D = $WeaponPivot/SlashSprite
 
 var state: State = State.PATROL
 var state_time: float = 0.0
@@ -299,6 +301,11 @@ func _flash() -> void:
 func _update_sprite() -> void:
 	_visual_time += get_physics_process_delta_time()
 	sprite.flip_h = facing < 0
+	weapon_pivot.scale.x = facing
+	slash_sprite.visible = state == State.ACTIVE
+	if slash_sprite.visible and _current_attack != null:
+		var active_seconds := maxf(float(_current_attack.active_frames) / 60.0, 0.01)
+		slash_sprite.rotation = lerpf(-0.7, 0.7, clampf(state_time / active_seconds, 0.0, 1.0))
 	sprite.position = Vector2(0.0, -28.0)
 	sprite.rotation = 0.0
 	sprite.scale = _base_sprite_scale

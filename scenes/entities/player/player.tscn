@@ -23,7 +23,7 @@ size = Vector2(32, 48)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 script = ExtResource("1_player")
 light_attack = ExtResource("2_light")
 heavy_attack = ExtResource("3_heavy")
@@ -38,6 +38,8 @@ texture = ExtResource("4_idle")
 
 [node name="WeaponPivot" type="Node2D" parent="."]
 position = Vector2(0, -28)
+
+[node name="WeaponSprite" type="Sprite2D" parent="WeaponPivot"]
 
 [node name="SlashSprite" type="Sprite2D" parent="WeaponPivot"]
 visible = false
