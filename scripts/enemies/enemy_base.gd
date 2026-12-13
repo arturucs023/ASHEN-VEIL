@@ -1,4 +1,4 @@
-class_name EnemyBase
+﻿class_name EnemyBase
 extends CharacterBody2D
 
 ## Reusable melee/flying enemy with a readable FSM.
@@ -14,7 +14,8 @@ const GRAVITY := 920.0
 @export var data: EnemyData
 @export var is_boss: bool = false
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $Sprite2D
+@onready var animator: CharacterAnimator = $CharacterAnimator
 @onready var hitbox: Hitbox = $Hitbox
 @onready var hitbox_shape: CollisionShape2D = $Hitbox/CollisionShape2D
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -56,13 +57,15 @@ func _ready() -> void:
 	if data != null:
 		health.configure(data.max_health)
 		if sprite != null:
-			if data.sprite_texture != null:
-				sprite.texture = data.sprite_texture
 			sprite.scale = data.sprite_scale
 			sprite.modulate = data.tint
 			_base_sprite_scale = data.sprite_scale
 		if data.attack_data != null:
 			_current_attack = data.attack_data
+
+	animator.set_animation_set(AnimClipLibrary.for_enemy_id(data.id if data != null else &"peregrino"))
+	animator.animation_event.connect(_on_animation_event)
+	animator.play_state(&"idle")
 
 	hitbox.deactivate()
 	hitbox_shape.shape = hitbox_shape.shape.duplicate()
@@ -276,6 +279,7 @@ func receive_hit(packet: DamagePacket) -> bool:
 	_poise_damage += packet.poise_damage
 	velocity += packet.knockback * 0.25
 	_flash()
+	animator.play_state(&"hurt")
 	GameServices.play_sfx(self, &"hit_flesh", 0.14)
 	CombatFeedback.spawn(self, global_position + Vector2(0.0, -24.0), packet.damage, Color(0.85, 0.65, 0.5, 1.0))
 
@@ -300,12 +304,21 @@ func _flash() -> void:
 
 func _update_sprite() -> void:
 	_visual_time += get_physics_process_delta_time()
-	if data != null:
-		if data.sprite_texture_alt != null and (state == State.PATROL or state == State.CHASE):
-			var frames_per_second := 8.0 if data.is_flying else 5.0
-			sprite.texture = data.sprite_texture_alt if int(_visual_time * frames_per_second) % 2 == 0 else data.sprite_texture
-		else:
-			sprite.texture = data.sprite_texture
+	# FSM state -> animation clip. Frame playback is owned by CharacterAnimator;
+	# physics, hitboxes and attack timing stay deterministic in the FSM.
+	match state:
+		State.PATROL, State.CHASE:
+			animator.play_state(&"walk")
+		State.WINDUP, State.ACTIVE:
+			if is_boss:
+				var heavy := _current_attack != null and _current_attack.tags.has(&"heavy")
+				animator.play_state(&"attack_2" if heavy else &"attack_1")
+			else:
+				animator.play_state(&"attack")
+		State.STAGGER:
+			animator.play_state(&"stagger")
+		State.DEAD:
+			animator.play_state(&"death")
 	sprite.flip_h = facing < 0
 	weapon_pivot.scale.x = facing
 	slash_sprite.visible = state == State.ACTIVE
@@ -337,16 +350,26 @@ func _update_sprite() -> void:
 			sprite.position.x = sin(_visual_time * 22.0) * 2.0
 
 
+func _on_animation_event(_animation_id: StringName, event_name: StringName, _frame: int) -> void:
+	match event_name:
+		&"footstep":
+			GameServices.play_sfx(self, &"footstep", 0.1)
+		&"windup":
+			GameServices.play_sfx(self, &"swing_heavy", 0.08)
+
+
 func _on_health_damaged(_amount: int, remaining: int) -> void:
 	if not is_boss or data == null:
 		return
 	if _phase == 1 and remaining <= health.max_health / 2:
 		_phase = 2
 		_attack_cooldown = 0.4
+		animator.play_state(&"phase_transition")
 		boss_phase_changed.emit(_phase)
 	elif _phase == 2 and data.third_attack != null and remaining <= health.max_health / 4:
 		_phase = 3
 		_attack_cooldown = 0.25
+		animator.play_state(&"phase_transition")
 		boss_phase_changed.emit(_phase)
 
 
@@ -395,3 +418,4 @@ func reset() -> void:
 	sprite.visible = true
 	sprite.modulate = data.tint if data != null else Color.WHITE
 	_change_state(State.PATROL)
+

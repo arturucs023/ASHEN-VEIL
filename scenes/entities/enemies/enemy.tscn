@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/core/hurtbox.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://scripts/core/health_component.gd" id="4_health"]
 [ext_resource type="Texture2D" path="res://assets/art/vfx/slash_light__placeholder.png" id="5_slash"]
+[ext_resource type="Script" path="res://scripts/combat/character_animator.gd" id="6_animator"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 38)
@@ -24,8 +25,12 @@ script = ExtResource("1_enemy")
 position = Vector2(0, -19)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -28)
+
+[node name="CharacterAnimator" type="Node" parent="."]
+script = ExtResource("6_animator")
+animated_sprite_path = NodePath("../Sprite2D")
 
 [node name="WeaponPivot" type="Node2D" parent="."]
 position = Vector2(0, -24)

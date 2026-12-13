@@ -203,11 +203,13 @@ Previstas para el Combat Lab de Fase 1:
 
 - `AnimationClip` define frames, fps, loop, prioridad, flag provisional y eventos por frame.
 - `AnimationSet` agrupa clips por personaje.
-- `CharacterAnimator` construye `SpriteFrames`, controla `AnimatedSprite2D` y expone señales de frame, evento, fin y clip faltante.
-- Las animaciones de mayor prioridad (hurt, death) no pueden ser interrumpidas por estados menores.
-- Los clips faltantes se reportan explícitamente; no se rellenan duplicando frames.
-- `Animation Lab` (`scenes/debug/animation_lab.tscn`) permite reproducir, pausar, avanzar frame a frame, cambiar velocidad y visualizar pivote/hitbox.
-- Estado actual: framework verificado; los diseños proporcionados de Veedor y Sepulturero solo tienen un frame estático y requieren sets completos.
+- `AnimClipLibrary` es la fuente única de clips de Veedor, Peregrino, Cuervo y Sepulturero.
+- `CharacterAnimator` construye `SpriteFrames`, controla `AnimatedSprite2D` y expone señales de frame, evento, fin y clip faltante. `play_state()` permite alternar locomotion y bloquea hurt/stagger/death mientras su clip no termina.
+- `Player` y `EnemyBase` integran el animador: la FSM mapea estados a clips y la física/hitbox permanece determinista; los eventos `hitbox_on`/`hitbox_off` están alineados con `AttackData` y alimentan feedback y guías de depuración.
+- Los clips faltantes se reportan explícitamente; no se rellenan duplicando frames (`test_animation_library.gd` lo verifica).
+- `Animation Lab` (`scenes/debug/animation_lab.tscn`) permite reproducir, pausar, avanzar frame a frame, cambiar velocidad y visualizar pivote, alineación, hurtbox y hitbox resaltada por evento.
+- Arte: SVG es la fuente; `tools/svg_art.gd` rasteriza con Godot, aplica paleta fija y alpha threshold, y guarda PNG de runtime. Los rigs paramétricos generan posturas distintas por frame.
+- Estado actual: pipeline y animaciones integradas y verificadas por tests; pendiente de revisión visual humana y del `stagger` dedicado.
 
 ## 8. IA de enemigos
 

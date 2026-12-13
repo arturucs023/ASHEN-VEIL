@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://resources/attacks/attack_boss_slam.tres" id="2_slam"]
 [ext_resource type="Resource" path="res://resources/attacks/attack_boss_sweep.tres" id="3_sweep"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/bosses/sepulturero_hero__static.png" id="4_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bosses/sepulturero_idle_01__placeholder.png" id="4_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bosses/sepulturero_idle_02__placeholder.png" id="5_sprite_alt"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bosses/sepulturero_attack_active__placeholder.png" id="6_sprite_attack"]
 
 [resource]
 script = ExtResource("1_data")
@@ -23,5 +25,7 @@ second_attack = ExtResource("3_sweep")
 attack_cooldown = 1.0
 stagger_time = 0.55
 sprite_texture = ExtResource("4_sprite")
+sprite_texture_alt = ExtResource("5_sprite_alt")
+sprite_attack_texture = ExtResource("6_sprite_attack")
 sprite_scale = Vector2(0.75, 0.75)
 tint = Color(1, 1, 1, 1)

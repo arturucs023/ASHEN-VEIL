@@ -1,22 +1,10 @@
 extends Node2D
 
-## Animation Lab: inspect available clips for the player and the Sepulturero,
-## step frame by frame, change speed, and show pivot/hitbox guides.
+## Animation Lab: inspect every gameplay clip for the player, enemies and the
+## Sepulturero. Play/pause/step, change speed, and show pivot, alignment and
+## hitbox guides that follow the animation events.
 ## Run the scene directly:
 ##   godot --path . res://scenes/debug/animation_lab.tscn
-
-const BOSS_IDLE := preload("res://assets/art/characters/bosses/sepulturero_hero__static.png")
-
-const PLAYER_REQUIRED: Array[StringName] = [
-	&"idle", &"run", &"jump", &"fall", &"dodge",
-	&"light_attack", &"heavy_attack", &"block", &"parry",
-	&"hurt", &"stagger", &"death",
-]
-
-const BOSS_REQUIRED: Array[StringName] = [
-	&"idle", &"walk", &"attack_1", &"attack_2", &"heavy_attack",
-	&"hurt", &"stagger", &"death", &"phase_transition",
-]
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var animator: CharacterAnimator = $CharacterAnimator
@@ -24,6 +12,7 @@ const BOSS_REQUIRED: Array[StringName] = [
 
 var _sets: Array[AnimationSet] = []
 var _requirements: Array[Array] = []
+var _guides: Array[Dictionary] = []
 var _current_clips: Array[StringName] = []
 
 var _character_select: OptionButton
@@ -31,45 +20,35 @@ var _animation_select: OptionButton
 var _speed_slider: HSlider
 var _missing_label: Label
 var _status_label: Label
+var _event_label: Label
 var _pivot_check: CheckBox
 
 
 func _ready() -> void:
-	_sets = [_build_player_set(), _build_boss_set()]
-	_requirements = [PLAYER_REQUIRED, BOSS_REQUIRED]
+	_sets = [
+		AnimClipLibrary.player(),
+		AnimClipLibrary.peregrino(),
+		AnimClipLibrary.cuervo(),
+		AnimClipLibrary.sepulturero(),
+	]
+	_requirements = [
+		AnimClipLibrary.REQUIRED_PLAYER,
+		AnimClipLibrary.REQUIRED_ENEMY,
+		AnimClipLibrary.REQUIRED_ENEMY,
+		AnimClipLibrary.REQUIRED_BOSS,
+	]
+	_guides = [
+		{"hitbox": Rect2(Vector2(22, -22), Vector2(30, 22)), "hurtbox": Rect2(Vector2(-8, -40), Vector2(16, 40))},
+		{"hitbox": Rect2(Vector2(24, -22), Vector2(34, 26)), "hurtbox": Rect2(Vector2(-9, -40), Vector2(18, 40))},
+		{"hitbox": Rect2(Vector2(8, -10), Vector2(24, 18)), "hurtbox": Rect2(Vector2(-8, -10), Vector2(16, 12))},
+		{"hitbox": Rect2(Vector2(24, -18), Vector2(38, 30)), "hurtbox": Rect2(Vector2(-12, -44), Vector2(24, 44))},
+	]
 	_build_ui()
 	animator.animation_started.connect(_on_animation_started)
 	animator.animation_missing.connect(_on_animation_missing)
 	animator.frame_changed.connect(_on_frame_changed)
+	animator.animation_event.connect(_on_animation_event)
 	_select_character(0)
-
-
-func _build_player_set() -> AnimationSet:
-	var set := AnimationSet.new()
-	set.add_clip(AnimationClip.create(&"idle", _frames([Player.TEX_HERO]), 2.0, true, 0, true))
-	set.add_clip(AnimationClip.create(&"run", _frames(Player.TEX_RUN), 10.0, true, 1, true))
-	set.add_clip(AnimationClip.create(&"jump", _frames([Player.TEX_JUMP]), 12.0, false, 2, true))
-	set.add_clip(AnimationClip.create(&"fall", _frames([Player.TEX_FALL]), 12.0, false, 2, true))
-	set.add_clip(AnimationClip.create(&"land", _frames([Player.TEX_LAND]), 12.0, false, 3, true))
-	set.add_clip(AnimationClip.create(&"dodge", _frames([Player.TEX_DODGE]), 12.0, false, 15, true))
-	set.add_clip(AnimationClip.create(&"block", _frames([Player.TEX_BLOCK]), 8.0, true, 5, true))
-	set.add_clip(AnimationClip.create(&"parry", _frames([Player.TEX_PARRY]), 12.0, false, 15, true))
-	set.add_clip(AnimationClip.create(&"hurt", _frames([Player.TEX_HURT]), 10.0, false, 20, true))
-	set.add_clip(AnimationClip.create(&"death", _frames(Player.TEX_DEATH), 6.0, false, 100, true))
-	return set
-
-
-func _frames(textures: Array) -> Array[Texture2D]:
-	var result: Array[Texture2D] = []
-	for texture in textures:
-		result.append(texture as Texture2D)
-	return result
-
-
-func _build_boss_set() -> AnimationSet:
-	var set := AnimationSet.new()
-	set.add_clip(AnimationClip.create(&"idle", [BOSS_IDLE], 6.0, true, 0, true))
-	return set
 
 
 func _build_ui() -> void:
@@ -84,8 +63,8 @@ func _build_ui() -> void:
 	var panel := Panel.new()
 	panel.offset_left = 8
 	panel.offset_top = 8
-	panel.offset_right = 340
-	panel.offset_bottom = 220
+	panel.offset_right = 360
+	panel.offset_bottom = 268
 	root.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -106,8 +85,8 @@ func _build_ui() -> void:
 	box.add_child(title)
 
 	_character_select = OptionButton.new()
-	_character_select.add_item("Veedor (jugador)")
-	_character_select.add_item("Sepulturero (jefe)")
+	for entry in ["Veedor (jugador)", "Peregrino sin Nombre", "Cuervo de Ceniza", "Sepulturero (jefe)"]:
+		_character_select.add_item(entry)
 	_character_select.item_selected.connect(_select_character)
 	box.add_child(_character_select)
 
@@ -138,7 +117,7 @@ func _build_ui() -> void:
 	speed_row.add_child(_speed_slider)
 
 	_pivot_check = CheckBox.new()
-	_pivot_check.text = "Mostrar pivote / hitbox"
+	_pivot_check.text = "Mostrar pivote / hitbox / alineación"
 	_pivot_check.button_pressed = true
 	_pivot_check.toggled.connect(_on_pivot_toggled)
 	box.add_child(_pivot_check)
@@ -153,6 +132,11 @@ func _build_ui() -> void:
 	_status_label.add_theme_font_size_override("font_size", 10)
 	box.add_child(_status_label)
 
+	_event_label = Label.new()
+	_event_label.add_theme_font_size_override("font_size", 10)
+	_event_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35, 1.0))
+	box.add_child(_event_label)
+
 
 func _select_character(index: int) -> void:
 	_character_select.select(index)
@@ -165,6 +149,9 @@ func _select_character(index: int) -> void:
 
 	var missing: Array[StringName] = animator.missing_ids(_requirements[index])
 	_missing_label.text = "Faltan frames: " + (", ".join(missing.map(func(value): return String(value))) if not missing.is_empty() else "ninguno")
+	var guide: Dictionary = _guides[index]
+	if pivot_marker.has_method("configure"):
+		pivot_marker.call("configure", guide["hitbox"], guide["hurtbox"])
 	if not _current_clips.is_empty():
 		_animation_select.select(0)
 		animator.play(_current_clips[0], true)
@@ -174,6 +161,7 @@ func _select_animation(index: int) -> void:
 	if index < 0 or index >= _current_clips.size():
 		return
 	animator.play(_current_clips[index], true)
+	_event_label.text = ""
 
 
 func _play() -> void:
@@ -208,6 +196,16 @@ func _on_animation_missing(animation_id: StringName) -> void:
 	_status_label.text = "FALTAN FRAMES: %s" % animation_id
 
 
+func _on_animation_event(animation_id: StringName, event_name: StringName, frame: int) -> void:
+	_event_label.text = "evento en frame %d: %s" % [frame, event_name]
+	if event_name == &"hitbox_on":
+		if pivot_marker.has_method("set_hitbox_active"):
+			pivot_marker.call("set_hitbox_active", true)
+	elif event_name == &"hitbox_off":
+		if pivot_marker.has_method("set_hitbox_active"):
+			pivot_marker.call("set_hitbox_active", false)
+
+
 func _on_frame_changed(animation_id: StringName, frame: int) -> void:
 	_update_status(animation_id, frame)
 
@@ -224,3 +222,8 @@ func _update_status(animation_id: StringName, frame: int = -1) -> void:
 		clip.fps,
 		"  ·  PROVISIONAL" if clip.provisional else "",
 	]
+	var event_name := clip.event_at(current_frame)
+	if event_name == &"":
+		_event_label.text = "evento: —"
+	else:
+		_event_label.text = "evento en frame %d: %s" % [current_frame, event_name]

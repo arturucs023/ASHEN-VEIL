@@ -1,4 +1,4 @@
-class_name Player
+﻿class_name Player
 extends CharacterBody2D
 
 ## Player controller for the Phase 1 combat core.
@@ -38,6 +38,20 @@ const TEX_DODGE := preload("res://assets/art/characters/player/veedor_dodge__pla
 const TEX_BLOCK := preload("res://assets/art/characters/player/veedor_block__placeholder.png")
 const TEX_PARRY := preload("res://assets/art/characters/player/veedor_parry__placeholder.png")
 const TEX_HURT := preload("res://assets/art/characters/player/veedor_hurt__placeholder.png")
+const TEX_ATTACK_LIGHT := [
+	preload("res://assets/art/characters/player/veedor_attack_light_01__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_light_02__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_light_03__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_light_04__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_light_05__placeholder.png"),
+]
+const TEX_ATTACK_HEAVY := [
+	preload("res://assets/art/characters/player/veedor_attack_heavy_01__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_heavy_02__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_heavy_03__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_heavy_04__placeholder.png"),
+	preload("res://assets/art/characters/player/veedor_attack_heavy_05__placeholder.png"),
+]
 const TEX_DEATH := [
 	preload("res://assets/art/characters/player/veedor_death_01__placeholder.png"),
 	preload("res://assets/art/characters/player/veedor_death_02__placeholder.png"),
@@ -73,7 +87,8 @@ const TEX_WEAPON_SPEAR := preload("res://assets/art/environment/weapon_spear__pl
 @export var light_attack: AttackData
 @export var heavy_attack: AttackData
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $Sprite2D
+@onready var animator: CharacterAnimator = $CharacterAnimator
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var weapon_sprite: Sprite2D = $WeaponPivot/WeaponSprite
 @onready var slash_sprite: Sprite2D = $WeaponPivot/SlashSprite
@@ -121,6 +136,9 @@ func _ready() -> void:
 	hitbox_shape.shape = hitbox_shape.shape.duplicate()
 	hitbox.deactivate()
 	slash_sprite.visible = false
+	animator.set_animation_set(AnimClipLibrary.player())
+	animator.animation_event.connect(_on_animation_event)
+	animator.play_state(&"idle")
 	_load_equipment()
 
 	var game_state := get_node_or_null("/root/GameState")
@@ -668,7 +686,7 @@ func _update_weapon_visual() -> void:
 	if weapon_sprite == null:
 		return
 
-	weapon_sprite.visible = false
+	weapon_sprite.visible = state != State.DODGE and state != State.DEAD
 	weapon_sprite.texture = _weapon_texture
 	weapon_sprite.position = Vector2(2.0, -2.0)
 	if _weapon_texture != null:
@@ -737,28 +755,52 @@ func _update_visuals(delta: float) -> void:
 					target_scale = Vector2(1.06, 0.94)
 	sprite.scale = sprite.scale.lerp(target_scale, 0.35)
 
-	sprite.texture = TEX_HERO
 	sprite.modulate = Color.WHITE
 
+	# The FSM owns physics and hitbox timing; the animator owns frame playback.
+	# play_state() keeps reactions (hurt/death) from being cut by locomotion.
 	match state:
+		State.IDLE:
+			animator.play_state(&"idle")
 		State.RUN:
-			_footstep_timer -= delta
-			if _footstep_timer <= 0.0:
-				_footstep_timer = 0.24
-				GameServices.play_sfx(self, &"footstep", 0.15)
+			animator.play_state(&"run")
+		State.JUMP:
+			animator.play_state(&"jump")
+		State.FALL:
+			animator.play_state(&"fall")
+		State.LAND:
+			animator.play_state(&"land")
+		State.DODGE:
+			animator.play_state(&"dodge")
+			sprite.modulate = Color(0.9, 0.95, 1.1, 1.0)
 		State.BLOCK:
+			animator.play_state(&"block")
 			sprite.modulate = Color(0.82, 0.88, 1.0, 1.0)
 		State.PARRY:
+			animator.play_state(&"parry")
 			sprite.modulate = Color(1.4, 1.2, 0.7, 1.0)
 		State.HURT:
+			animator.play_state(&"hurt")
 			sprite.modulate = Color(1.5, 0.7, 0.7, 1.0)
 		State.DEAD:
+			animator.play_state(&"death")
 			var alpha := clampf(1.0 - state_time * 0.35, 0.15, 1.0)
 			sprite.modulate = Color(0.7, 0.7, 0.7, alpha)
 		State.ATTACK:
+			var heavy := _current_attack != null and _current_attack.tags.has(&"heavy")
+			animator.play_state(&"heavy_attack" if heavy else &"light_attack")
 			if _current_attack != null and _attack_hit_active:
 				slash_sprite.texture = TEX_SLASH_HEAVY if _current_attack.tags.has(&"heavy") else TEX_SLASH_LIGHT
 				slash_sprite.visible = true
 				var progress := clampf(_attack_time * 6.0, 0.0, 1.0)
 				slash_sprite.rotation = lerpf(-0.9, 0.5, progress)
 				slash_sprite.position = Vector2(20.0, -24.0)
+
+
+func _on_animation_event(_animation_id: StringName, event_name: StringName, _frame: int) -> void:
+	match event_name:
+		&"footstep":
+			GameServices.play_sfx(self, &"footstep", 0.12)
+		&"windup":
+			GameServices.play_sfx(self, &"swing_light", 0.08)
+

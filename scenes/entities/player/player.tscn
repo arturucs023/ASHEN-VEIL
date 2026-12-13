@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/core/health_component.gd" id="7_health"]
 [ext_resource type="Script" path="res://scripts/core/stamina_component.gd" id="8_stamina"]
 [ext_resource type="Texture2D" path="res://assets/art/vfx/light_radial__placeholder.png" id="9_light"]
+[ext_resource type="Script" path="res://scripts/combat/character_animator.gd" id="10_animator"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 40)
@@ -33,9 +34,12 @@ heavy_attack = ExtResource("3_heavy")
 position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -28)
-texture = ExtResource("4_idle")
+
+[node name="CharacterAnimator" type="Node" parent="."]
+script = ExtResource("10_animator")
+animated_sprite_path = NodePath("../Sprite2D")
 
 [node name="WeaponPivot" type="Node2D" parent="."]
 position = Vector2(0, -28)
