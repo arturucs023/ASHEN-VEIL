@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/npc.gd" id="1_npc"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/npc_cartografo__placeholder.png" id="2_sprite"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_area"]
+size = Vector2(32, 48)
+
+[node name="NPC" type="Area2D"]
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_npc")
+npc_id = &"cartografo"
+npc_name = "El Cartógrafo Ciego"
+lines = Array[String](["El Velo no borra las cosas. Borra el nombre que las sostenía.", "Yo dibujaba Vharn cuando aún tenía contorno. Ahora dibujo lo que recuerdo, y a veces lo que temo.", "Si encuentras la Campana Hueca, no le pidas que te devuelva tu nombre. Pídele que te diga cuál era."])
+repeat_lines = Array[String](["Los mapas no mienten. Los nombres sí."])
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -28)
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_area")

@@ -74,6 +74,9 @@ func _reset_lab() -> void:
 
 func _on_player_died() -> void:
 	print("Combat Lab: player died")
+	await get_tree().create_timer(1.2).timeout
+	if is_instance_valid(player):
+		player.respawn(Vector2(120.0, 240.0))
 
 
 func _on_dummy_died() -> void:

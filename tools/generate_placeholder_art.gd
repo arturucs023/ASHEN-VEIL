@@ -51,6 +51,15 @@ func _initialize() -> void:
 
 	_dummy("dummy__placeholder.png", false)
 	_dummy("dummy_attack__placeholder.png", true)
+	_peregrino("peregrino__placeholder.png")
+	_cuervo("cuervo__placeholder.png")
+	_sepulturero("sepulturero__placeholder.png")
+	_bell("bell__placeholder.png")
+	_gate("gate__placeholder.png")
+	_pickup("pickup_weapon__placeholder.png", false)
+	_pickup("pickup_armor__placeholder.png", true)
+	_npc_cartografo("npc_cartografo__placeholder.png")
+	_names_mask("names_mask__placeholder.png")
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
 	_slash("slash_heavy__placeholder.png", Color("#e8a35a"), 3, 1.25)
@@ -279,3 +288,214 @@ func _tile(filename: String, base: Color, light: Color, dark: Color) -> void:
 		_px(image, 3 + i * 3, 4 + (i % 3) * 3, dark)
 		_px(image, 5 + i * 2, 9 - (i % 2) * 2, light)
 	_save(image, OUT_ENV + filename)
+
+
+func _peregrino(filename: String) -> void:
+	var image := Image.create(32, 56, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var hood := Color("#5a3c2e")
+	var hood_light := Color("#7a5640")
+	var robe := Color("#3d2f2a")
+	var mask := Color("#b9ae9a")
+	var staff := Color("#4a3524")
+
+	# Hood and face.
+	for y in range(8, 30):
+		var t := float(y - 8) / 21.0
+		var half := int(lerpf(4.0, 9.0, t))
+		_hline(image, 15 - half, 15 + half, y, hood if y < 24 else robe)
+		_px(image, 15 - half, y, hood_light)
+	_rect(image, 12, 16, 7, 6, OUTLINE)
+	_px(image, 13, 18, mask)
+	_px(image, 17, 18, mask)
+
+	# Robe.
+	for y in range(26, 56):
+		var t := float(y - 26) / 29.0
+		var half := int(lerpf(7.0, 13.0, t))
+		_hline(image, 15 - half, 15 + half, y, robe)
+		_px(image, 15 - half, y, hood_light)
+
+	# Staff.
+	_line(image, 26, 6, 26, 55, staff)
+	_px(image, 27, 6, BELL)
+	_px(image, 26, 5, BELL_LIGHT)
+
+	# Feet.
+	_rect(image, 9, 52, 5, 3, OUTLINE)
+	_rect(image, 17, 52, 5, 3, OUTLINE)
+	_save(image, OUT_ENEMY + filename)
+
+
+func _cuervo(filename: String) -> void:
+	var image := Image.create(32, 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var feather := Color("#1f2026")
+	var feather_light := Color("#3a3d47")
+	var eye := Color("#b05a3a")
+
+	# Body.
+	for y in range(9, 18):
+		var half := 7 - absi(y - 13)
+		_hline(image, 16 - half, 16 + half, y, feather)
+	# Head.
+	_rect(image, 21, 7, 6, 6, feather)
+	_rect(image, 26, 9, 4, 2, Color("#6a5a42"))
+	_px(image, 24, 9, eye)
+	# Wing.
+	for i in range(10):
+		_hline(image, 6 + i, 14 + i / 2, 11 + i / 3, feather_light if i % 2 == 0 else feather)
+	# Tail.
+	_hline(image, 2, 8, 14, feather)
+	_hline(image, 1, 7, 15, feather_light)
+	# Claws.
+	_px(image, 14, 18, BELL)
+	_px(image, 18, 18, BELL)
+	_save(image, OUT_ENEMY + filename)
+
+
+func _sepulturero(filename: String) -> void:
+	var image := Image.create(48, 64, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var cloak := Color("#27302a")
+	var cloak_light := Color("#3d4a40")
+	var bone := Color("#cfc6b2")
+	var shovel := Color("#5b4a35")
+	var iron := Color("#6b7076")
+
+	# Wide hat.
+	_rect(image, 10, 3, 28, 3, Color("#1c211d"))
+	_rect(image, 15, 0, 18, 4, Color("#2b332d"))
+	# Head / mask.
+	_rect(image, 17, 7, 14, 12, bone)
+	_rect(image, 19, 10, 4, 3, OUTLINE)
+	_rect(image, 25, 10, 4, 3, OUTLINE)
+	_line(image, 20, 16, 28, 16, OUTLINE)
+	# Huge cloak.
+	for y in range(16, 64):
+		var t := float(y - 16) / 47.0
+		var half := int(lerpf(9.0, 22.0, t))
+		_hline(image, 24 - half, 24 + half, y, cloak)
+		_px(image, 24 - half, y, cloak_light)
+	# Shovel.
+	_line(image, 37, 8, 42, 55, shovel)
+	_rect(image, 38, 52, 9, 10, iron)
+	_px(image, 41, 54, Color("#9aa0a6"))
+	# Chains.
+	for i in range(6):
+		_px(image, 10, 26 + i * 5, CHAIN)
+		_px(image, 11, 27 + i * 5, OUTLINE)
+	_save(image, OUT_ENEMY + filename)
+
+
+func _bell(filename: String) -> void:
+	var image := Image.create(32, 48, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	# Support frame.
+	_rect(image, 4, 40, 3, 8, Color("#3a2e22"))
+	_rect(image, 25, 40, 3, 8, Color("#3a2e22"))
+	_rect(image, 2, 44, 28, 4, Color("#2a211a"))
+	# Bell body.
+	for y in range(8, 38):
+		var t := float(y - 8) / 29.0
+		var half := int(lerpf(4.0, 12.0, t))
+		_hline(image, 16 - half, 16 + half, y, BELL)
+		_px(image, 16 - half, y, BELL_LIGHT)
+	# Crack.
+	for i in range(8):
+		_px(image, 20 + (i % 2), 16 + i * 2, OUTLINE)
+	# Clapper and lip.
+	_rect(image, 6, 37, 21, 3, Color("#6b502a"))
+	_rect(image, 14, 39, 4, 4, BELL_LIGHT)
+	# Glow.
+	_px(image, 10, 12, Color(1, 0.9, 0.6, 0.8))
+	_px(image, 8, 15, Color(1, 0.8, 0.4, 0.5))
+	_save(image, OUT_ENV + filename)
+
+
+func _gate(filename: String) -> void:
+	var image := Image.create(64, 48, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var iron := Color("#4a4d52")
+	var iron_light := Color("#757a80")
+	var rust := Color("#6e3b2a")
+	for x in range(2, 62, 7):
+		_rect(image, x, 2, 3, 46, iron)
+		_px(image, x, 2, iron_light)
+	_rect(image, 0, 8, 64, 3, iron)
+	_rect(image, 0, 30, 64, 3, iron)
+	_rect(image, 0, 44, 64, 4, Color("#2a2b2e"))
+	for i in range(8):
+		_px(image, 8 + i * 7, 18 + (i % 3) * 4, rust)
+	_save(image, OUT_ENV + filename)
+
+
+func _pickup(filename: String, armor: bool) -> void:
+	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	if armor:
+		_rect(image, 4, 4, 8, 3, Color("#4a3a58"))
+		for y in range(7, 14):
+			var half := 4 + (y - 7) / 2
+			_hline(image, 8 - half, 8 + half, y, Color("#2d2438"))
+		_rect(image, 7, 6, 2, 8, BELL)
+		_px(image, 5, 12, BELL_LIGHT)
+	else:
+		_line(image, 3, 12, 12, 3, BLADE)
+		_line(image, 4, 13, 13, 4, BLADE_LIGHT)
+		_rect(image, 3, 10, 5, 2, BELL)
+		_px(image, 2, 14, BELL_LIGHT)
+	_save(image, OUT_ENV + filename)
+
+
+func _npc_cartografo(filename: String) -> void:
+	var image := Image.create(32, 56, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var hood := Color("#3a4450")
+	var hood_light := Color("#566270")
+	var robe := Color("#262d35")
+	var scroll := Color("#c9b98f")
+
+	for y in range(8, 30):
+		var t := float(y - 8) / 21.0
+		var half := int(lerpf(4.0, 9.0, t))
+		_hline(image, 15 - half, 15 + half, y, hood if y < 24 else robe)
+		_px(image, 15 - half, y, hood_light)
+	_rect(image, 12, 16, 7, 5, OUTLINE)
+	_px(image, 13, 18, BELL_LIGHT)
+	_px(image, 17, 18, BELL_LIGHT)
+
+	for y in range(26, 56):
+		var t := float(y - 26) / 29.0
+		var half := int(lerpf(7.0, 13.0, t))
+		_hline(image, 15 - half, 15 + half, y, robe)
+		_px(image, 15 - half, y, hood_light)
+
+	# Scroll and staff.
+	_rect(image, 20, 32, 7, 9, scroll)
+	_hline(image, 21, 25, 35, Color("#8a7a55"))
+	_hline(image, 21, 25, 38, Color("#8a7a55"))
+	_line(image, 8, 20, 8, 55, Color("#4a3524"))
+	_rect(image, 6, 18, 5, 4, BELL)
+	_rect(image, 8, 52, 5, 3, OUTLINE)
+	_save(image, OUT_ENEMY + filename)
+
+
+func _names_mask(filename: String) -> void:
+	var image := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var bone := Color("#cfc6b2")
+	var bone_dark := Color("#8a8272")
+	for y in range(4, 21):
+		var t := float(y - 4) / 16.0
+		var half := int(lerpf(4.0, 8.0, sin(t * PI)))
+		_hline(image, 12 - half, 12 + half, y, bone)
+		_px(image, 12 - half, y, bone_dark)
+	_rect(image, 7, 9, 3, 3, OUTLINE)
+	_rect(image, 14, 9, 3, 3, OUTLINE)
+	_hline(image, 10, 14, 16, OUTLINE)
+	_px(image, 12, 17, OUTLINE)
+	_px(image, 11, 18, OUTLINE)
+	for i in range(4):
+		_px(image, 6 + i, 6 + i * 3, Color("#8a2b2b"))
+	_save(image, OUT_VFX + filename)

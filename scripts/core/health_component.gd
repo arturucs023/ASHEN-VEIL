@@ -46,5 +46,13 @@ func is_dead() -> bool:
 	return current_health <= 0
 
 
+func configure(new_max_health: int, refill: bool = true) -> void:
+	max_health = new_max_health
+	if refill:
+		current_health = max_health
+	else:
+		current_health = mini(current_health, max_health)
+
+
 func reset() -> void:
 	current_health = max_health

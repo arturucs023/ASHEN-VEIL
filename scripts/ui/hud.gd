@@ -1,0 +1,55 @@
+extends CanvasLayer
+
+## In-game HUD. Reads the current player, GameState and boss each frame.
+
+@onready var health_bar: StatBar = $Root/HealthBar
+@onready var stamina_bar: StatBar = $Root/StaminaBar
+@onready var names_label: Label = $Root/NamesLabel
+@onready var lost_names_label: Label = $Root/LostNamesLabel
+@onready var weapon_label: Label = $Root/WeaponLabel
+@onready var interaction_label: Label = $Root/InteractionLabel
+@onready var boss_container: Control = $Root/BossContainer
+@onready var boss_name: Label = $Root/BossContainer/BossName
+@onready var boss_bar: StatBar = $Root/BossContainer/BossBar
+@onready var room_label: Label = $Root/RoomLabel
+@onready var victory_label: Label = $Root/VictoryLabel
+
+
+func _ready() -> void:
+	add_to_group("hud")
+
+
+func set_room_name(room_name: String) -> void:
+	room_label.text = room_name
+
+
+func show_victory(message: String) -> void:
+	victory_label.text = message
+	victory_label.visible = true
+
+
+func _process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Player
+	if player != null:
+		health_bar.set_values(player.health.current_health, player.health.max_health)
+		stamina_bar.set_values(player.stamina.current_stamina, player.stamina.max_stamina)
+		weapon_label.text = player.get_weapon_name()
+		var prompt := player.get_interaction_prompt()
+		interaction_label.text = prompt
+		interaction_label.visible = not prompt.is_empty()
+
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null:
+		names_label.text = "NOMBRES  %d" % game_state.player_names
+		lost_names_label.visible = game_state.has_lost_names
+	else:
+		names_label.text = "NOMBRES  0"
+		lost_names_label.visible = false
+
+	var boss := get_tree().get_first_node_in_group("boss") as EnemyBase
+	if boss != null and boss.state != EnemyBase.State.DEAD:
+		boss_container.visible = true
+		boss_name.text = boss.data.display_name if boss.data != null else "JEFE"
+		boss_bar.set_values(boss.health.current_health, boss.health.max_health)
+	else:
+		boss_container.visible = false

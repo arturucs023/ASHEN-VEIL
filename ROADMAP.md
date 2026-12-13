@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | **0. Preproducción** | Preparar técnica y documentalmente el proyecto | Documentación, proyecto Godot, estructura, input map, tests, Git | Proyecto abre; tests pasan; estructura y docs revisadas | **Completada** |
 | **1. Núcleo** | Movimiento y combate base | Player controller, FSM, frame data, Combat Resolver, Combat Lab, tests | Combate de laboratorio jugable y ajustable; tests verdes | **Completada (núcleo automatizado)**; playtest manual pendiente |
-| **2. Vertical slice** | Demostrar el juego completo en miniatura | Segmento de Tierras Marchitas, 2 enemigos, 1 miniboss, checkpoint, guardado, HUD, arte | 20–30 min jugables; 60 FPS; sin bugs críticos | Pendiente |
+| **2. Vertical slice** | Demostrar el juego completo en miniatura | Segmento de Tierras Marchitas, 2 enemigos, 1 miniboss, checkpoint, guardado, HUD, arte | 20–30 min jugables; 60 FPS; sin bugs críticos | **Completada (automatizada)**; playtest manual y pulido pendientes |
 | **3. Sistemas** | Completar el bucle de RPG | Inventario, equipo, atributos, nivel, muerte/recuperación, mapa, diálogo, NPCs | Bucle completo menú → mundo → muerte → recuperación → guardado | Pendiente |
 | **4. Contenido** | Producir el juego | Regiones, enemigos, jefes, armas, items, NPCs, misiones | Contenido completo y conectado | Pendiente |
 | **5. Audio/UI/Narrativa** | Dar identidad final | Música, SFX, UI definitiva, diálogos, finales | Pase de pulido coherente | Pendiente |

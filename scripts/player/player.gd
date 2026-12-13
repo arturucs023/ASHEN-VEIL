@@ -43,6 +43,15 @@ const TEX_DEATH := [
 const TEX_SLASH_LIGHT := preload("res://assets/art/vfx/slash_light__placeholder.png")
 const TEX_SLASH_HEAVY := preload("res://assets/art/vfx/slash_heavy__placeholder.png")
 
+const WEAPONS := {
+	&"sword_broken_voice": preload("res://resources/weapons/weapon_broken_voice.tres"),
+	&"badajo": preload("res://resources/weapons/weapon_badajo.tres"),
+}
+const ARMORS := {
+	&"mantle_veedor": preload("res://resources/items/armor_mantle_veedor.tres"),
+	&"ashen_mantle": preload("res://resources/items/armor_ashen_mantle.tres"),
+}
+
 @export_group("Movement")
 @export var move_speed: float = 112.0
 @export var acceleration: float = 1400.0
@@ -77,6 +86,7 @@ const TEX_SLASH_HEAVY := preload("res://assets/art/vfx/slash_heavy__placeholder.
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var health: HealthComponent = $HealthComponent
 @onready var stamina: StaminaComponent = $StaminaComponent
+@onready var interaction_sensor: Area2D = $InteractionSensor
 
 var state: State = State.IDLE
 var state_time: float = 0.0
@@ -94,7 +104,10 @@ var _invulnerable: bool = false
 var _parry_active: bool = false
 var _run_anim_time: float = 0.0
 var _run_frame: int = 0
-var _death_timer: float = 0.0
+var _weapon_damage_bonus: int = 0
+var _defense: int = 0
+var _weapon_name: String = "Voz Quebrada"
+var _armor_name: String = "Manto del Veedor"
 
 
 func _ready() -> void:
@@ -104,6 +117,7 @@ func _ready() -> void:
 	hitbox_shape.shape = hitbox_shape.shape.duplicate()
 	hitbox.deactivate()
 	slash_sprite.visible = false
+	_load_equipment()
 
 
 func _physics_process(delta: float) -> void:
@@ -159,6 +173,8 @@ func _read_buffered_input() -> void:
 		_action_buffer.press(&"heavy_attack", action_buffer_time)
 	if Input.is_action_just_pressed("parry"):
 		_action_buffer.press(&"parry", action_buffer_time)
+	if Input.is_action_just_pressed("interact"):
+		_try_interact()
 
 	var move_axis := Input.get_axis("move_left", "move_right")
 	if absf(move_axis) > 0.1 and state not in [State.ATTACK, State.BLOCK, State.PARRY, State.HURT, State.DEAD]:
@@ -277,10 +293,6 @@ func _state_hurt(delta: float) -> void:
 func _state_dead(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 	velocity.y = 0.0 if is_on_floor() else velocity.y + gravity * delta
-	_death_timer += delta
-	if _death_timer > 2.0:
-		_death_timer = 0.0
-		respawn(Vector2(120.0, 240.0))
 
 
 func _try_start_action() -> bool:
@@ -342,7 +354,9 @@ func _update_attack_frame() -> void:
 			var shape := hitbox_shape.shape as RectangleShape2D
 			if shape != null:
 				shape.size = _current_attack.hitbox_size
-			hitbox.activate(CombatResolver.build_packet(_current_attack, self, facing))
+			var packet := CombatResolver.build_packet(_current_attack, self, facing)
+			packet.damage += _weapon_damage_bonus
+			hitbox.activate(packet)
 	else:
 		if _attack_hit_active:
 			_attack_hit_active = false
@@ -371,6 +385,8 @@ func receive_hit(packet: DamagePacket) -> bool:
 	if _invulnerable or state == State.DEAD:
 		return false
 
+	var incoming := maxi(1, packet.damage - _defense)
+
 	if _parry_active:
 		GameServices.request_hitstop(self, 8)
 		stamina.spend(parry_stamina_cost * 0.5)
@@ -386,14 +402,14 @@ func receive_hit(packet: DamagePacket) -> bool:
 		if facing == attacker_direction:
 			stamina.drain(packet.stamina_damage)
 			var guard_broken := stamina.current_stamina <= 0.0
-			var applied := packet.damage if guard_broken else CombatResolver.blocked_damage(packet.damage, stamina.current_stamina)
+			var applied := incoming if guard_broken else CombatResolver.blocked_damage(incoming, stamina.current_stamina)
 			health.apply_damage(applied)
 			GameServices.request_hitstop(self, maxi(packet.hitstop_frames, 3))
 			if guard_broken:
 				_change_state(State.HURT)
 			return true
 
-	health.apply_damage(packet.damage)
+	health.apply_damage(incoming)
 	velocity = packet.knockback
 	GameServices.request_hitstop(self, packet.hitstop_frames)
 	_change_state(State.HURT)
@@ -441,6 +457,73 @@ func get_debug_info() -> Dictionary:
 		info["attack_frame"] = _attack_frame
 		info["attack_phase"] = String(_current_attack.phase_at(_attack_frame))
 	return info
+
+
+func _try_interact() -> void:
+	var target := _get_interactable()
+	if target != null:
+		target.interact(self)
+
+
+func _get_interactable() -> Interactable:
+	if interaction_sensor == null:
+		return null
+	for area in interaction_sensor.get_overlapping_areas():
+		if area is Interactable and not area.is_queued_for_deletion():
+			return area as Interactable
+	return null
+
+
+func get_interaction_prompt() -> String:
+	var target := _get_interactable()
+	return target.prompt_text if target != null else ""
+
+
+func equip_weapon(weapon: WeaponData) -> void:
+	if weapon == null:
+		return
+	if weapon.light_attack != null:
+		light_attack = weapon.light_attack
+	if weapon.heavy_attack != null:
+		heavy_attack = weapon.heavy_attack
+	_weapon_damage_bonus = weapon.damage_bonus
+	_weapon_name = weapon.display_name
+
+
+func equip_armor(armor: ArmorData) -> void:
+	if armor == null:
+		return
+	_defense = armor.defense
+	_armor_name = armor.display_name
+	health.configure(100 + armor.health_bonus)
+
+
+func heal_full() -> void:
+	health.reset()
+	stamina.reset()
+	_change_state(State.IDLE)
+
+
+func get_weapon_name() -> String:
+	return _weapon_name
+
+
+func get_armor_name() -> String:
+	return _armor_name
+
+
+func _load_equipment() -> void:
+	var weapon_id: StringName = &"sword_broken_voice"
+	var armor_id: StringName = &"mantle_veedor"
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null:
+		weapon_id = game_state.equipped_weapon
+		armor_id = game_state.equipped_armor
+
+	var weapon := WEAPONS.get(weapon_id, WEAPONS[&"sword_broken_voice"]) as WeaponData
+	var armor := ARMORS.get(armor_id, ARMORS[&"mantle_veedor"]) as ArmorData
+	equip_weapon(weapon)
+	equip_armor(armor)
 
 
 func _update_visuals(delta: float) -> void:

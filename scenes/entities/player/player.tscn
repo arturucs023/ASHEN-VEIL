@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://resources/attacks/attack_light_01.tres" id="2_light"]
@@ -17,6 +17,9 @@ size = Vector2(16, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
 size = Vector2(30, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(32, 48)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -60,6 +63,15 @@ entity_path = NodePath("..")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, -20)
 shape = SubResource("RectangleShape2D_hurt")
+
+[node name="InteractionSensor" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 128
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionSensor"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_interact")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("7_health")

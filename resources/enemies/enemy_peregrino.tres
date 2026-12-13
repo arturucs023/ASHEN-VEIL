@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_enemy_swipe.tres" id="2_attack"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino__placeholder.png" id="3_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"peregrino"
+display_name = "Peregrino sin Nombre"
+max_health = 70
+poise = 20
+currency_drop = 25
+move_speed = 40.0
+chase_speed = 58.0
+detection_range = 170.0
+attack_range = 48.0
+is_flying = false
+patrol_distance = 56.0
+attack_data = ExtResource("2_attack")
+attack_cooldown = 1.1
+stagger_time = 0.35
+sprite_texture = ExtResource("3_sprite")
+sprite_scale = Vector2(1, 1)
+tint = Color(1, 1, 1, 1)

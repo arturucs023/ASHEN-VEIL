@@ -8,7 +8,30 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 2: vertical slice “El Umbral de la Campana Hueca”.
+- Fase 3: sistemas RPG completos (inventario, equipo, atributos, nivel, mapa).
+
+## [0.3.0] - 2026-12-13
+
+### Añadido
+
+- Vertical slice “El Umbral de la Campana Hueca” con 15 salas interconectadas.
+- Ensamblado de nivel por datos: plantillas de sala, layout y conexiones explícitas.
+- Dos enemigos normales: Peregrino sin Nombre y Cuervo de Ceniza.
+- Miniboss Sepulturero de Nombres con dos ataques y fase 2.
+- Campana de Descanso, atajo de una dirección y Máscara de Ceniza.
+- NPC Cartógrafo Ciego con diálogo.
+- Arma Badajo de la Campana y armadura Manto de Ceniza Reforzado.
+- HUD, menú principal, pantalla de muerte y barra de jefe.
+- GameState global y guardado/carga persistente con checksum y backup.
+- Tests estructurales del mundo y test de integración del slice completo.
+
+### Corregido
+
+- Conflicto de nombre `is_connected` en LevelLayout.
+- Runner de tests ante scripts inválidos.
+- Backup de guardado con rutas virtuales.
+- Spawn de enemigo dentro de un pilar.
+- Persistencia indebida de `last_loaded_player` al empezar partida nueva.
 
 ## [0.2.0] - 2026-12-13
 

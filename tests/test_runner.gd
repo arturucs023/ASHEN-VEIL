@@ -24,7 +24,7 @@ func _initialize() -> void:
 			continue
 
 		var script := load(TEST_DIR.path_join(file)) as Script
-		if script == null:
+		if script == null or not script.can_instantiate():
 			failed += 1
 			details.append("%s -> no se pudo cargar el script" % file)
 			continue

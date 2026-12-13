@@ -1,0 +1,60 @@
+extends CanvasLayer
+
+## Minimal pixel-friendly dialogue box. Pauses the game while open.
+## Add this node to the "dialogue_ui" group; NPCs call start().
+
+@onready var panel: Panel = $Panel
+@onready var name_label: Label = $Panel/Margin/VBox/NameLabel
+@onready var text_label: Label = $Panel/Margin/VBox/TextLabel
+@onready var prompt_label: Label = $Panel/Margin/VBox/PromptLabel
+
+var _lines: Array[String] = []
+var _index: int = 0
+var _opened_at_msec: int = 0
+
+
+func _ready() -> void:
+	add_to_group("dialogue_ui")
+	panel.visible = false
+
+
+func start(speaker: String, lines: Array[String]) -> void:
+	if lines.is_empty():
+		return
+	_lines = lines
+	_index = 0
+	_opened_at_msec = Time.get_ticks_msec()
+	name_label.text = speaker
+	text_label.text = _lines[0]
+	prompt_label.text = "E / A continuar"
+	panel.visible = true
+	get_tree().paused = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not panel.visible:
+		return
+	if event.is_action_pressed("interact") or event.is_action_pressed("jump"):
+		if Time.get_ticks_msec() - _opened_at_msec < 120:
+			return
+		get_viewport().set_input_as_handled()
+		_advance()
+
+
+func _advance() -> void:
+	_index += 1
+	if _index >= _lines.size():
+		_close()
+	else:
+		text_label.text = _lines[_index]
+
+
+func _close() -> void:
+	panel.visible = false
+	_lines.clear()
+	get_tree().paused = false
+
+
+func _exit_tree() -> void:
+	if panel != null and panel.visible:
+		get_tree().paused = false

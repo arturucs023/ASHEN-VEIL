@@ -12,12 +12,14 @@ config_version=5
 
 config/name="Ashen Veil"
 config/description="Action RPG 2D Soulslike de pixel art ambientado en un reino decadente."
-run/main_scene="res://scenes/combat/combat_lab.tscn"
+run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
 
 Hitstop="*res://scripts/core/hitstop.gd"
+GameState="*res://scripts/core/game_state.gd"
+SaveManager="*res://scripts/core/save_manager.gd"
 
 [display]
 
