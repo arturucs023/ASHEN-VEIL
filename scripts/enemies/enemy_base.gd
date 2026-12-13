@@ -272,6 +272,7 @@ func receive_hit(packet: DamagePacket) -> bool:
 	velocity += packet.knockback * 0.25
 	_flash()
 	GameServices.play_sfx(self, &"hit_flesh", 0.14)
+	CombatFeedback.spawn(self, global_position + Vector2(0.0, -24.0), packet.damage, Color(0.85, 0.65, 0.5, 1.0))
 
 	if _poise_damage >= (data.poise if data != null else 20):
 		_poise_damage = 0

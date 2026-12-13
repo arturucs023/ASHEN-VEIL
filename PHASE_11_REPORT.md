@@ -14,7 +14,7 @@
 - Preset: **Windows Desktop**.
 - Arquitectura: **x86_64**.
 - Ejecutable: `build/windows/AshenVeil.exe` (**104.416.256 bytes**).
-- Paquete de datos: `build/windows/AshenVeil.pck` (**1.377.660 bytes**).
+- Paquete de datos: `build/windows/AshenVeil.pck` (**1.383.376 bytes**; cambia con cada exportación).
 - Plantillas de exportación oficiales de Godot 4.8 instaladas.
 
 ### Configuración de release

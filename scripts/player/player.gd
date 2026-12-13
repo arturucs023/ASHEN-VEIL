@@ -429,6 +429,7 @@ func receive_hit(packet: DamagePacket) -> bool:
 			GameServices.request_hitstop(self, maxi(packet.hitstop_frames, 3))
 			GameServices.play_sfx(self, &"block")
 			_shake_camera(1.5, 0.08)
+			CombatFeedback.spawn(self, global_position + Vector2(0.0, -24.0), applied, Color(0.55, 0.7, 0.9, 1.0))
 			if guard_broken:
 				_change_state(State.HURT)
 			return true
@@ -438,6 +439,7 @@ func receive_hit(packet: DamagePacket) -> bool:
 	GameServices.request_hitstop(self, packet.hitstop_frames)
 	GameServices.play_sfx(self, &"hit_flesh")
 	_shake_camera(2.5, 0.15)
+	CombatFeedback.spawn(self, global_position + Vector2(0.0, -24.0), incoming, Color(0.85, 0.3, 0.28, 1.0))
 	_change_state(State.HURT)
 	return true
 
@@ -447,10 +449,11 @@ func on_parried() -> void:
 	_change_state(State.HURT)
 
 
-func _on_hit_landed(_hurtbox: Hurtbox, packet: DamagePacket) -> void:
+func _on_hit_landed(hurtbox: Hurtbox, packet: DamagePacket) -> void:
 	GameServices.request_hitstop(self, packet.hitstop_frames)
 	GameServices.play_sfx(self, &"hit_flesh")
 	_shake_camera(1.5, 0.08)
+	CombatFeedback.spawn(self, hurtbox.global_position, packet.damage, Color(0.85, 0.75, 0.55, 1.0))
 
 
 func _on_health_died() -> void:

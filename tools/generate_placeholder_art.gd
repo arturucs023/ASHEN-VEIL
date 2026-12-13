@@ -64,6 +64,7 @@ func _initialize() -> void:
 	_item_shard("item_shard__placeholder.png")
 	_projectile("projectile_wave__placeholder.png")
 	_tablet("tablet__placeholder.png")
+	_particle("particle_spark__placeholder.png")
 	_game_icon()
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
@@ -583,3 +584,12 @@ func _game_icon() -> void:
 	_px(image, 56, 51, Color("#8a2b2b"))
 	_px(image, 74, 51, Color("#8a2b2b"))
 	_save(image, "res://icon.png")
+
+
+func _particle(filename: String) -> void:
+	var image := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	_rect(image, 1, 1, 2, 2, Color.WHITE)
+	_px(image, 0, 1, Color(1, 1, 1, 0.5))
+	_px(image, 3, 2, Color(1, 1, 1, 0.5))
+	_save(image, OUT_VFX + filename)
