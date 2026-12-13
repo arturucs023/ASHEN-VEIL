@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"heavy_1"
+display_name = "Heavy Attack"
+startup_frames = 12
+active_frames = 4
+recovery_frames = 18
+damage = 30
+poise_damage = 30
+stamina_cost = 28.0
+hitstop_frames = 8
+knockback = Vector2(220, -60)
+hitbox_offset = Vector2(26, -24)
+hitbox_size = Vector2(40, 30)
+tags = Array[StringName]([&"heavy"])

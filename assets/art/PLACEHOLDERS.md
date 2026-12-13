@@ -14,7 +14,10 @@ This file tracks provisional art assets. A placeholder is never final art.
 
 | Asset | Type | Used in | Replacement owner | Status |
 |---|---|---|---|---|
-| _None yet_ | — | — | — | — |
+| `veedor_*__placeholder.png` (15 files) | Player sprites | Player visuals | Phase 7 art | Active |
+| `dummy*__placeholder.png` (2 files) | Enemy sprites | Training dummy | Phase 7 art | Active |
+| `slash_*__placeholder.png` (2 files) | VFX | Attack feedback | Phase 7 art | Active |
+| `tile_stone*__placeholder.png` (2 files) | Environment | Combat Lab | Phase 7 art | Active |
 
 ## Final-art approval checklist
 

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"light_2"
+display_name = "Light Attack 2"
+startup_frames = 4
+active_frames = 3
+recovery_frames = 12
+damage = 16
+poise_damage = 12
+stamina_cost = 14.0
+hitstop_frames = 5
+knockback = Vector2(130, -25)
+hitbox_offset = Vector2(24, -20)
+hitbox_size = Vector2(34, 24)
+tags = Array[StringName]([&"light", &"finisher"])

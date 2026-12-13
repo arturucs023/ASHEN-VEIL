@@ -1,0 +1,77 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_light_01.tres" id="2_light"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_heavy_01.tres" id="3_heavy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/player/veedor_idle_01__placeholder.png" id="4_idle"]
+[ext_resource type="Script" path="res://scripts/core/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://scripts/core/hurtbox.gd" id="6_hurtbox"]
+[ext_resource type="Script" path="res://scripts/core/health_component.gd" id="7_health"]
+[ext_resource type="Script" path="res://scripts/core/stamina_component.gd" id="8_stamina"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(14, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(16, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
+size = Vector2(30, 22)
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+light_attack = ExtResource("2_light")
+heavy_attack = ExtResource("3_heavy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -28)
+texture = ExtResource("4_idle")
+
+[node name="WeaponPivot" type="Node2D" parent="."]
+position = Vector2(0, -28)
+
+[node name="SlashSprite" type="Sprite2D" parent="WeaponPivot"]
+visible = false
+position = Vector2(20, -24)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("5_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("RectangleShape2D_hit")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+monitoring = false
+script = ExtResource("6_hurtbox")
+entity_path = NodePath("..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("7_health")
+max_health = 100
+
+[node name="StaminaComponent" type="Node" parent="."]
+script = ExtResource("8_stamina")
+max_stamina = 100.0
+regen_per_second = 28.0
+regen_delay = 0.55
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -40)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

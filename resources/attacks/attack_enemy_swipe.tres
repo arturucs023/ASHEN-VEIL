@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"enemy_swipe"
+display_name = "Enemy Swipe"
+startup_frames = 24
+active_frames = 5
+recovery_frames = 30
+damage = 10
+poise_damage = 10
+stamina_cost = 18.0
+hitstop_frames = 4
+knockback = Vector2(150, -40)
+hitbox_offset = Vector2(24, -22)
+hitbox_size = Vector2(34, 26)
+tags = Array[StringName]([&"enemy"])

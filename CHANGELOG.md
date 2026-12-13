@@ -8,7 +8,29 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 1: núcleo de movimiento, combate y Combat Lab.
+- Fase 2: vertical slice “El Umbral de la Campana Hueca”.
+
+## [0.2.0] - 2026-12-13
+
+### Añadido
+
+- Player Controller con máquina de estados, movimiento, salto, caída, aterrizaje y esquiva con i-frames.
+- Input buffering, coyote time y jump buffering.
+- Sistema de combate basado en `AttackData` y frame data.
+- Hitboxes, hurtboxes, daño, poise, knockback, hitstop y stagger.
+- Resistencia con gasto, regeneración retardada y guard break.
+- Bloqueo, parry y contraataque básico.
+- Dummy de entrenamiento pasivo y dummy agresivo con telegráficos.
+- Combat Lab con HUD de debug, overlay de hitboxes, slow motion y reset.
+- Arte placeholder original generado de forma reproducible y registrado.
+- Tests unitarios del núcleo de combate.
+- Tests de integración de ataque, bloqueo y parry.
+
+### Corregido
+
+- Acoplamiento a autoload en scripts de gameplay, resuelto mediante `GameServices`.
+- Fugas de objetos en tests unitarios.
+- Solapamiento de hitbox al encadenar combos.
 
 ## [0.1.0] - 2026-12-13
 
