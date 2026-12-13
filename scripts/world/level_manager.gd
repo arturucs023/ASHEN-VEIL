@@ -22,6 +22,7 @@ const REGION_DOOR_SCENE := preload("res://scenes/world/region_door.tscn")
 const INSCRIPTION_SCENE := preload("res://scenes/world/lore_inscription.tscn")
 const ENDING_ALTAR_SCENE := preload("res://scenes/world/ending_altar.tscn")
 const ENDING_UI_SCENE := preload("res://scenes/ui/ending_choice_ui.tscn")
+const BOSS_ARENA_BACKGROUND := preload("res://assets/art/environment/bg_boss_arena.png")
 const NAMES_MASK_SCENE := preload("res://scenes/world/names_mask.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/ui/dialogue_ui.tscn")
@@ -60,6 +61,9 @@ var _current_room_id: StringName = &""
 var _death_in_progress: bool = false
 var _enemy_counter: int = 0
 var _boss_music_active: bool = false
+var _background_rect: TextureRect
+var _midground_rect: TextureRect
+var _fog_rect: ColorRect
 
 
 func _ready() -> void:
@@ -106,6 +110,7 @@ func _process(_delta: float) -> void:
 				game_state.mark_room_visited(room_id)
 			if _hud != null and _hud.has_method("set_room_name"):
 				_hud.set_room_name(str(room["name"]))
+			_apply_room_background(room)
 
 	if _player.global_position.y > MAP_HEIGHT * TILE_SIZE + 64:
 		var game_state := get_node_or_null("/root/GameState")
@@ -152,6 +157,7 @@ func _create_background() -> void:
 	background.stretch_mode = TextureRect.STRETCH_SCALE
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(background)
+	_background_rect = background
 
 	var midground := TextureRect.new()
 	midground.name = "Midground"
@@ -160,6 +166,7 @@ func _create_background() -> void:
 	midground.stretch_mode = TextureRect.STRETCH_SCALE
 	midground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(midground)
+	_midground_rect = midground
 
 	var fog := ColorRect.new()
 	fog.name = "Fog"
@@ -167,6 +174,26 @@ func _create_background() -> void:
 	fog.color = theme["fog"] as Color
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(fog)
+	_fog_rect = fog
+
+
+func _apply_room_background(room: Dictionary) -> void:
+	if _background_rect == null:
+		return
+	var is_boss_room := _room_has_boss(room)
+	_background_rect.texture = BOSS_ARENA_BACKGROUND if is_boss_room else RegionArt.background_for(region_id)
+	if _midground_rect != null:
+		_midground_rect.visible = not is_boss_room
+	if _fog_rect != null:
+		_fog_rect.color = Color(0.05, 0.03, 0.04, 0.25) if is_boss_room else RegionArt.theme_for(region_id)["fog"] as Color
+
+
+func _room_has_boss(room: Dictionary) -> bool:
+	for spawn in room.get("spawns", []) as Array:
+		var spawn_data := spawn as Dictionary
+		if spawn_data.get("type", &"") == &"boss":
+			return true
+	return false
 
 
 func _create_weather() -> void:

@@ -26,6 +26,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Nuevo menú principal cinematográfico con fondo de ruinas, campana dorada, tipografía serif y disposición de la referencia.
 - Sprite del Veedor basado en el diseño proporcionado por el usuario (frame estático).
 - Tres temas musicales proporcionados por el usuario para menú, exploración y jefes; convertidos de Opus a Vorbis para Godot.
+- Sistema de animación por frames: `AnimationClip`, `AnimationSet`, `CharacterAnimator` y eventos.
+- Animation Lab con reproducción, pausa, step de frames, velocidad, pivote y hitbox de referencia.
+- Arte del Sepulturero proporcionado por el usuario integrado como frame estático del jefe.
+- Arena de jefe con el arte proporcionado y sin plataformas flotantes.
 - Luz de antorcha en el jugador.
 - Chispas de impacto y números de daño.
 
