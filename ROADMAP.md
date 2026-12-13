@@ -26,8 +26,8 @@
 | **7. Arte definitivo** | Sustituir placeholders | Sprites, animaciones, tilesets, UI, retratos | Coherencia visual completa | **Pendiente**; arte placeholder identificado |
 | **8. Audio y presentación** | Identidad sonora y juice | Música, SFX, partículas, cámara | Audio integrado | **Implementado (procedural)**; mezcla final pendiente |
 | **9. UI y accesibilidad** | Interfaz completa y opciones | Menús, settings, remapeo, subtítulos, accesibilidad | UI completa y usable | **Implementado (base)**; tema pixel final pendiente |
-| **10. QA y optimización** | Estabilizar y balancear | Tests, playtests, rendimiento, accesibilidad, guardado | Release candidate estable | **En curso** (suites automatizadas) |
-| **11. Release** | Publicar | Builds, exportación, créditos, documentación | Lanzamiento | **Pendiente** |
+| **10. QA y optimización** | Estabilizar y balancear | Tests, playtests, rendimiento, accesibilidad, guardado | Release candidate estable | **Completada (automatizada)**; QA humano pendiente |
+| **11. Release** | Publicar | Builds, exportación, créditos, documentación | Lanzamiento | **Release candidate 0.9.0**; build verificada en headless |
 
 ## 3. Vertical slice (Fase 2)
 

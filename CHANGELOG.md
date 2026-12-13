@@ -24,12 +24,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Remapeo de controles para 11 acciones.
 - Texto grande en diálogos y toggles de sacudida/destellos.
 - Tests de serialización de remapes.
+- Tema global de UI de fantasía oscura.
+- Icono del juego en pixel art.
+- Export preset de Windows y release candidate 0.9.0 verificada.
 
 ### Corregido
 
 - Preloads de audio antes de la importación inicial de WAV.
 - Captura inmediata del input al remapear.
 - Eliminación del binding del otro dispositivo al remapear.
+- Máscara de Ceniza restaurada en la región incorrecta.
+- Id de sala duplicado entre hub y Marchitas.
 
 ## [0.7.0] - 2026-12-13
 

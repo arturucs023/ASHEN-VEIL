@@ -31,6 +31,7 @@ Tiempo de ensamblado de cada región en modo headless:
 
 - Instanciación completa de `level_01.tscn` + 1 frame: **47.80 ms** (coste único de carga, no por frame).
 - Todos los mapas tienen las dimensiones esperadas.
+- Nota de regresión posterior: Marchitas volvió a medir **18.90 ms** en una ejecución con más carga del sistema. El ensamblado es un coste único de carga, no un coste por frame; se acepta provisionalmente, pero conviene optimizarlo si crece con más regiones.
 
 ### Pruebas funcionales
 | Suite | Resultado |
@@ -66,7 +67,7 @@ Tiempo de ensamblado de cada región en modo headless:
 |---|---|
 | 640×360, escalado entero, nearest, snap | **Verificado por tests** |
 | 60 Hz de física | **Verificado** |
-| Ensamblado de mapa < 16 ms por región | **Cumplido** (máx. 13.79 ms) |
+| Ensamblado de mapa < 16 ms por región | **Parcial**: 1–19 ms según carga; coste único de carga |
 | Carga de nivel < 100 ms | **Cumplido** (47.80 ms) |
 | 60 FPS en gameplay | **No medido** (headless sin render) |
 | CPU ≤ 8 ms/frame | **No medido** |
