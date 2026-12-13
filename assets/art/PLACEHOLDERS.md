@@ -14,7 +14,23 @@ This file tracks provisional art assets. A placeholder is never final art.
 
 | Asset | Type | Used in | Replacement owner | Status |
 |---|---|---|---|---|
-| _None yet_ | — | — | — | — |
+| `veedor_*__placeholder.png` (15 files) | Player sprites | Player visuals | Phase 7 art | Active |
+| `dummy*__placeholder.png` (2 files) | Enemy sprites | Training dummy | Phase 7 art | Active |
+| `peregrino__placeholder.png` | Enemy sprite | Peregrino sin Nombre | Phase 7 art | Active |
+| `cuervo__placeholder.png` | Enemy sprite | Cuervo de Ceniza | Phase 7 art | Active |
+| `sepulturero__placeholder.png` | Boss sprite | Sepulturero de Nombres | Phase 7 art | Active |
+| `npc_cartografo__placeholder.png` | NPC sprite | Cartógrafo Ciego | Phase 7 art | Active |
+| `bell__placeholder.png` | World prop | Campana de Descanso | Phase 7 art | Active |
+| `gate__placeholder.png` | World prop | Atajo | Phase 7 art | Active |
+| `pickup_weapon__placeholder.png` | Item icon | Pickup de arma | Phase 7 art | Active |
+| `pickup_armor__placeholder.png` | Item icon | Pickup de armadura | Phase 7 art | Active |
+| `names_mask__placeholder.png` | World prop | Máscara de Ceniza | Phase 7 art | Active |
+| `item_wax__placeholder.png` | Item icon | Cera de Nombre | Phase 7 art | Active |
+| `item_shard__placeholder.png` | Item icon | Fragmento de Nombre | Phase 7 art | Active |
+| `projectile_wave__placeholder.png` | VFX | Ataque a distancia | Phase 7 art | Active |
+| `tablet__placeholder.png` | World prop | Inscripción de lore | Phase 7 art | Active |
+| `slash_*__placeholder.png` (2 files) | VFX | Attack feedback | Phase 7 art | Active |
+| `tile_stone*__placeholder.png` (2 files) | Environment | Combat Lab / level | Phase 7 art | Active |
 
 ## Final-art approval checklist
 

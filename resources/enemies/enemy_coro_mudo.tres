@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_choir_wave.tres" id="2_attack"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino__placeholder.png" id="3_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"coro_mudo"
+display_name = "Coro Mudo"
+max_health = 45
+poise = 12
+currency_drop = 22
+move_speed = 18.0
+chase_speed = 32.0
+detection_range = 280.0
+attack_range = 200.0
+is_flying = false
+patrol_distance = 12.0
+attack_data = ExtResource("2_attack")
+attack_cooldown = 1.6
+stagger_time = 0.3
+sprite_texture = ExtResource("3_sprite")
+sprite_scale = Vector2(0.9, 0.9)
+tint = Color(0.72, 0.64, 0.95, 1)

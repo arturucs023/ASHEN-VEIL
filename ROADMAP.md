@@ -17,13 +17,17 @@
 | Fase | Objetivo | Entregables principales | Criterio de salida | Estado |
 |---|---|---|---|---|
 | **0. Preproducción** | Preparar técnica y documentalmente el proyecto | Documentación, proyecto Godot, estructura, input map, tests, Git | Proyecto abre; tests pasan; estructura y docs revisadas | **Completada** |
-| **1. Núcleo** | Movimiento y combate base | Player controller, FSM, frame data, Combat Resolver, Combat Lab, tests | Combate de laboratorio jugable y ajustable; tests verdes | Pendiente |
-| **2. Vertical slice** | Demostrar el juego completo en miniatura | Segmento de Tierras Marchitas, 2 enemigos, 1 miniboss, checkpoint, guardado, HUD, arte | 20–30 min jugables; 60 FPS; sin bugs críticos | Pendiente |
-| **3. Sistemas** | Completar el bucle de RPG | Inventario, equipo, atributos, nivel, muerte/recuperación, mapa, diálogo, NPCs | Bucle completo menú → mundo → muerte → recuperación → guardado | Pendiente |
-| **4. Contenido** | Producir el juego | Regiones, enemigos, jefes, armas, items, NPCs, misiones | Contenido completo y conectado | Pendiente |
-| **5. Audio/UI/Narrativa** | Dar identidad final | Música, SFX, UI definitiva, diálogos, finales | Pase de pulido coherente | Pendiente |
-| **6. QA/Balance** | Estabilizar y balancear | Tests, playtests, rendimiento, accesibilidad, guardado | Release candidate estable | Pendiente |
-| **7. Release** | Publicar | Builds, tienda, material de lanzamiento | Lanzamiento | Pendiente |
+| **1. Núcleo jugable** | Movimiento y combate base | Player controller, FSM, frame data, Combat Resolver, Combat Lab, tests | Combate de laboratorio jugable y ajustable; tests verdes | **Completada (automatizada)**; playtest manual pendiente |
+| **2. Vertical slice** | Demostrar el juego completo en miniatura | 15 salas de Tierras Marchitas, enemigos, miniboss, checkpoint, guardado, HUD, arte | 20–30 min jugables; 60 FPS; sin bugs críticos | **Completada (automatizada)**; playtest manual y pulido pendientes |
+| **3. Sistemas RPG** | Completar el bucle de RPG | Inventario, equipo, atributos, nivel, muerte/recuperación, mapa, diálogo, NPCs | Bucle completo menú → mundo → muerte → recuperación → guardado | **Completada (automatizada)**; UI final pendiente |
+| **4. IA y jefes** | Enemigos variados y jefes reutilizables | FSM, enemigo a distancia, 7 jefes, fases | Enemigos y jefes funcionales | **Completada (automatizada)**; tuning y mecánicas únicas pendientes |
+| **5. Mundo y exploración** | Construir el mundo interconectado | Hub + 7 regiones, 46 salas, puertas, atajos, checkpoints | Mundo navegable y conectado | **Estructura completa**; contenido por región pendiente |
+| **6. Narrativa y contenido** | NPCs, misiones, lore y finales | Diálogos, misiones, flags, finales | Historia con principio y final | **Completada (base)**; contenido ampliable |
+| **7. Arte definitivo** | Sustituir placeholders | Sprites, animaciones, tilesets, UI, retratos | Coherencia visual completa | **Parcial**: tema, icono, VFX y animación procedural; 33 placeholders siguen activos |
+| **8. Audio y presentación** | Identidad sonora y juice | Música, SFX, partículas, cámara | Audio integrado | **Implementado (procedural)**; mezcla final pendiente |
+| **9. UI y accesibilidad** | Interfaz completa y opciones | Menús, settings, remapeo, subtítulos, accesibilidad | UI completa y usable | **Implementado (base)**; tema pixel final pendiente |
+| **10. QA y optimización** | Estabilizar y balancear | Tests, playtests, rendimiento, accesibilidad, guardado | Release candidate estable | **Completada (automatizada)**; QA humano pendiente |
+| **11. Release** | Publicar | Builds, exportación, créditos, documentación | Lanzamiento | **Release candidate 0.9.0**; build verificada en headless |
 
 ## 3. Vertical slice (Fase 2)
 
@@ -72,4 +76,5 @@
 
 ## 6. Próximo paso
 
-Fase 1: implementar el núcleo de movimiento y combate en el Combat Lab, sin contenido de mundo todavía.
+Fase 6: narrativa y contenido. Ampliar NPCs, diálogos, misiones, flags de mundo y finales alternativos.
+

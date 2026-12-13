@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"crow_peck"
+display_name = "Cuervo: picotazo"
+startup_frames = 10
+active_frames = 3
+recovery_frames = 14
+damage = 7
+poise_damage = 6
+stamina_cost = 10.0
+hitstop_frames = 3
+knockback = Vector2(90, -30)
+hitbox_offset = Vector2(18, -10)
+hitbox_size = Vector2(24, 18)
+tags = Array[StringName]([&"enemy", &"fast"])

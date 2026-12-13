@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_crow_peck.tres" id="2_attack"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/cuervo__placeholder.png" id="3_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"cuervo"
+display_name = "Cuervo de Ceniza"
+max_health = 40
+poise = 10
+currency_drop = 18
+move_speed = 60.0
+chase_speed = 105.0
+detection_range = 210.0
+attack_range = 40.0
+is_flying = true
+patrol_distance = 72.0
+attack_data = ExtResource("2_attack")
+attack_cooldown = 0.8
+stagger_time = 0.25
+sprite_texture = ExtResource("3_sprite")
+sprite_scale = Vector2(1, 1)
+tint = Color(1, 1, 1, 1)

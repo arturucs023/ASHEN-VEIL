@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_boss_slam.tres" id="2_slam"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_boss_sweep.tres" id="3_sweep"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/sepulturero__placeholder.png" id="4_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"sepulturero"
+display_name = "El Sepulturero de Nombres"
+max_health = 320
+poise = 60
+currency_drop = 200
+move_speed = 35.0
+chase_speed = 50.0
+detection_range = 260.0
+attack_range = 62.0
+is_flying = false
+patrol_distance = 24.0
+attack_data = ExtResource("2_slam")
+second_attack = ExtResource("3_sweep")
+attack_cooldown = 1.0
+stagger_time = 0.55
+sprite_texture = ExtResource("4_sprite")
+sprite_scale = Vector2(1, 1)
+tint = Color(1, 1, 1, 1)

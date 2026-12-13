@@ -6,9 +6,161 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
-### Próximo
+### Iteración de feedback
 
-- Fase 1: núcleo de movimiento, combate y Combat Lab.
+- Salto aumentado y geometría de plataformas corregida; nuevo test de alcanzabilidad de salas.
+- Test de altura de salto en integración.
+- Animación procedural de enemigos: bob, squash, anticipación, lunge y stagger.
+- Menú principal con campana de fondo, partículas de ceniza y pulso del título.
+- Tema global de UI y icono del juego en pixel art.
+- Audio suavizado, reverb por bus y volúmenes por defecto más bajos.
+- Chispas de impacto y números de daño.
+
+## [0.9.0] - 2026-12-13
+
+### Añadido
+
+- Generador procedural de SFX, ambientes y música de jefe.
+- AudioManager con buses, pool de SFX, variación de pitch y música de jefe.
+- SFX integrados en combate, mundo, pickups, checkpoint y muerte.
+- Camera shake en impactos y defensa.
+- SettingsManager persistente.
+- Panel de ajustes reutilizable en pausa y menú principal.
+- Volúmenes por bus, pantalla completa y opciones de accesibilidad.
+- Remapeo de controles para 11 acciones.
+- Texto grande en diálogos y toggles de sacudida/destellos.
+- Tests de serialización de remapes.
+- Tema global de UI de fantasía oscura.
+- Icono del juego en pixel art.
+- Export preset de Windows y release candidate 0.9.0 verificada.
+
+### Corregido
+
+- Preloads de audio antes de la importación inicial de WAV.
+- Captura inmediata del input al remapear.
+- Eliminación del binding del otro dispositivo al remapear.
+- Máscara de Ceniza restaurada en la región incorrecta.
+- Id de sala duplicado entre hub y Marchitas.
+
+## [0.7.0] - 2026-12-13
+
+### Añadido
+
+- Sistema de misiones con etapas persistidas.
+- Diario de misiones en el menú de pausa.
+- Cuatro NPCs con diálogos y misiones.
+- Tres misiones narrativas.
+- Inscripciones de lore por región.
+- Altar final y elección de dos finales.
+- UI de finales con texto y retorno al menú.
+- Persistencia de misiones y finales.
+
+### Corregido
+
+- Flujo de comprobación de objetos de misión.
+- Apertura del menú de pausa durante un diálogo.
+
+## [0.6.0] - 2026-12-13
+
+### Añadido
+
+- Mundo multi-región con hub y las siete regiones del GDD.
+- 46 salas distribuidas en 8 regiones.
+- Registro central de regiones, escenas y puntos de entrada.
+- Puertas de viaje entre regiones con persistencia.
+- Persistencia de la región actual en el guardado.
+- Cuatro jefes regionales adicionales.
+- Tintes de paleta por región.
+- Mapa y menú de pausa adaptados a la región activa.
+- Tests estructurales de todas las regiones y sus grafos.
+
+### Corregido
+
+- Spawn inválido en la Fortaleza.
+- Acoplamiento del mundo a un único nivel.
+- Carga de la región incorrecta desde el menú Continuar.
+
+## [0.5.0] - 2026-12-13
+
+### Añadido
+
+- Enemigo a distancia Coro Mudo con proyectiles.
+- Sistema de proyectiles con colisión contra mundo y jugador.
+- Tres jefes data-driven: Sepulturero, Abadesa del Velo y Primer Veedor.
+- Soporte de tres ataques y tres fases por jefe.
+- Barra de jefe basada en el jefe vivo más cercano.
+- Mensajes de victoria por jefe.
+
+### Corregido
+
+- Línea de vista de enemigos apuntando al suelo.
+- Configuración de proyectil acoplada al enemigo en lugar del ataque.
+- Ambigüedad del HUD con varios jefes en escena.
+
+## [0.4.0] - 2026-12-13
+
+### Añadido
+
+- Atributos RPG de seis estadísticas y estadísticas derivadas.
+- Subida de nivel gastando Nombres.
+- Escalado de armas por atributos.
+- Inventario persistente con consumibles y materiales.
+- Refuerzo de armas con Fragmentos de Nombre.
+- Peso de equipamiento con efecto en la esquiva.
+- Menú de pausa con Inventario, Equipo, Atributos, Mapa y Sistema.
+- Vista esquemática del mapa de salas.
+- HUD ampliado con Cera, nivel y sala actual.
+- Persistencia de atributos, inventario, niveles de arma y salas visitadas.
+
+### Corregido
+
+- Conflicto entre el campo `material` y la propiedad nativa de Area2D.
+- Inferencia de tipos en tests de progresión.
+
+## [0.3.0] - 2026-12-13
+
+### Añadido
+
+- Vertical slice “El Umbral de la Campana Hueca” con 15 salas interconectadas.
+- Ensamblado de nivel por datos: plantillas de sala, layout y conexiones explícitas.
+- Dos enemigos normales: Peregrino sin Nombre y Cuervo de Ceniza.
+- Miniboss Sepulturero de Nombres con dos ataques y fase 2.
+- Campana de Descanso, atajo de una dirección y Máscara de Ceniza.
+- NPC Cartógrafo Ciego con diálogo.
+- Arma Badajo de la Campana y armadura Manto de Ceniza Reforzado.
+- HUD, menú principal, pantalla de muerte y barra de jefe.
+- GameState global y guardado/carga persistente con checksum y backup.
+- Tests estructurales del mundo y test de integración del slice completo.
+
+### Corregido
+
+- Conflicto de nombre `is_connected` en LevelLayout.
+- Runner de tests ante scripts inválidos.
+- Backup de guardado con rutas virtuales.
+- Spawn de enemigo dentro de un pilar.
+- Persistencia indebida de `last_loaded_player` al empezar partida nueva.
+
+## [0.2.0] - 2026-12-13
+
+### Añadido
+
+- Player Controller con máquina de estados, movimiento, salto, caída, aterrizaje y esquiva con i-frames.
+- Input buffering, coyote time y jump buffering.
+- Sistema de combate basado en `AttackData` y frame data.
+- Hitboxes, hurtboxes, daño, poise, knockback, hitstop y stagger.
+- Resistencia con gasto, regeneración retardada y guard break.
+- Bloqueo, parry y contraataque básico.
+- Dummy de entrenamiento pasivo y dummy agresivo con telegráficos.
+- Combat Lab con HUD de debug, overlay de hitboxes, slow motion y reset.
+- Arte placeholder original generado de forma reproducible y registrado.
+- Tests unitarios del núcleo de combate.
+- Tests de integración de ataque, bloqueo y parry.
+
+### Corregido
+
+- Acoplamiento a autoload en scripts de gameplay, resuelto mediante `GameServices`.
+- Fugas de objetos en tests unitarios.
+- Solapamiento de hitbox al encadenar combos.
 
 ## [0.1.0] - 2026-12-13
 

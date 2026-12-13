@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ConsumableData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/items/consumable_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/item_wax__placeholder.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"name_wax"
+display_name = "Cera de Nombre"
+description = "Una vela hecha con la cera de un nombre olvidado. Restaura 35 de vida."
+heal_amount = 35
+stamina_amount = 0.0
+max_stack = 5
+icon = ExtResource("2_icon")

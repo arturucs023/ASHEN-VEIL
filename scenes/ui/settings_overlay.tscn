@@ -1,0 +1,59 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_overlay.gd" id="1_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="2_settings"]
+
+[node name="SettingsOverlay" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_overlay")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shade" type="ColorRect" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.01, 0.015, 0.8)
+
+[node name="Panel" type="Panel" parent="Root"]
+offset_left = 40.0
+offset_top = 28.0
+offset_right = 600.0
+offset_bottom = 332.0
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.82, 0.74, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+text = "OPCIONES"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Margin/VBox"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SettingsPanel" parent="Root/Panel/Margin/VBox/Scroll" instance=ExtResource("2_settings")]
+
+[node name="CloseButton" type="Button" parent="Root/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 30)
+text = "Cerrar"

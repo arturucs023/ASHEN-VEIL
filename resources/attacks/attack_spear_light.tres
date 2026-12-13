@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"spear_light"
+display_name = "Badajo: estocada"
+startup_frames = 4
+active_frames = 3
+recovery_frames = 10
+damage = 10
+poise_damage = 8
+stamina_cost = 10.0
+hitstop_frames = 3
+knockback = Vector2(90, -12)
+hitbox_offset = Vector2(30, -20)
+hitbox_size = Vector2(40, 14)
+tags = Array[StringName]([&"light", &"spear"])

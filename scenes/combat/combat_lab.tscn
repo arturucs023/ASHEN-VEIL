@@ -1,0 +1,127 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/combat_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/entities/enemies/training_dummy.tscn" id="3_dummy"]
+[ext_resource type="Script" path="res://scripts/debug/combat_debug_draw.gd" id="4_debug"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(1200, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 400)
+
+[node name="CombatLab" type="Node2D"]
+script = ExtResource("1_lab")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Background" type="ColorRect" parent="BackgroundLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.04, 0.05, 1)
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(320, 260)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Visual" type="Polygon2D" parent="Floor"]
+polygon = PackedVector2Array(-600, -20, 600, -20, 600, 20, -600, 20)
+color = Color(0.15, 0.14, 0.17, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(-280, 120)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(920, 120)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(120, 240)
+
+[node name="Dummy" parent="." instance=ExtResource("3_dummy")]
+position = Vector2(320, 240)
+attack_enabled = false
+
+[node name="AttackDummy" parent="." instance=ExtResource("3_dummy")]
+position = Vector2(500, 240)
+idle_time = 1.4
+
+[node name="DebugDraw" type="Node2D" parent="."]
+script = ExtResource("4_debug")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="DebugPanel" type="Panel" parent="UI"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 360.0
+offset_bottom = 120.0
+
+[node name="VBox" type="VBoxContainer" parent="UI/DebugPanel"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 344.0
+offset_bottom = 104.0
+
+[node name="StateLabel" type="Label" parent="UI/DebugPanel/VBox"]
+text = "State: IDLE"
+
+[node name="AttackLabel" type="Label" parent="UI/DebugPanel/VBox"]
+text = "Attack: none"
+
+[node name="HealthBar" type="ProgressBar" parent="UI"]
+offset_left = 10.0
+offset_top = 128.0
+offset_right = 180.0
+offset_bottom = 144.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="StaminaBar" type="ProgressBar" parent="UI"]
+offset_left = 10.0
+offset_top = 148.0
+offset_right = 180.0
+offset_bottom = 164.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="DeathLabel" type="Label" parent="UI"]
+visible = false
+offset_left = 220.0
+offset_top = 140.0
+offset_right = 420.0
+offset_bottom = 190.0
+theme_override_colors/font_color = Color(0.75, 0.12, 0.12, 1)
+theme_override_font_sizes/font_size = 32
+text = "MUERTE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HintLabel" type="Label" parent="UI"]
+offset_left = 10.0
+offset_top = 334.0
+offset_right = 630.0
+offset_bottom = 354.0
+theme_override_font_sizes/font_size = 12
+text = "F1 hitboxes · F2 slow motion · R reset · Esc salir"

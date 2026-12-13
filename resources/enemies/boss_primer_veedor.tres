@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_light_01.tres" id="2_light"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_boss_sweep.tres" id="3_sweep"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_heavy_01.tres" id="4_heavy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/player/veedor_idle_01__placeholder.png" id="5_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"primer_veedor"
+display_name = "El Primer Veedor"
+max_health = 420
+poise = 50
+currency_drop = 300
+move_speed = 60.0
+chase_speed = 95.0
+detection_range = 300.0
+attack_range = 62.0
+is_flying = false
+patrol_distance = 16.0
+attack_data = ExtResource("2_light")
+second_attack = ExtResource("3_sweep")
+third_attack = ExtResource("4_heavy")
+attack_cooldown = 0.7
+stagger_time = 0.35
+sprite_texture = ExtResource("5_sprite")
+sprite_scale = Vector2(1.2, 1.2)
+tint = Color(0.95, 0.88, 0.65, 1)

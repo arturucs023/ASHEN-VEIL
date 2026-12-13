@@ -26,3 +26,9 @@ func assert_eq(actual: Variant, expected: Variant, message: String = "") -> void
 func assert_not_null(value: Variant, message: String = "") -> void:
 	if value == null:
 		failures.append(message if message != "" else "Se esperaba un valor no nulo.")
+
+
+func assert_approx(actual: float, expected: float, epsilon: float = 0.001, message: String = "") -> void:
+	if absf(actual - expected) > epsilon:
+		var detail := "Se esperaba ~%f, se obtuvo %f (epsilon %f)." % [expected, actual, epsilon]
+		failures.append("%s %s" % [message, detail] if message != "" else detail)

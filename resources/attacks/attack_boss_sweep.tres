@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"boss_sweep"
+display_name = "Sepulturero: barrido"
+startup_frames = 20
+active_frames = 5
+recovery_frames = 22
+damage = 16
+poise_damage = 20
+stamina_cost = 24.0
+hitstop_frames = 6
+knockback = Vector2(180, -30)
+hitbox_offset = Vector2(34, -20)
+hitbox_size = Vector2(60, 30)
+tags = Array[StringName]([&"enemy", &"boss"])

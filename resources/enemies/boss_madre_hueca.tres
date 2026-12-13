@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_choir_wave.tres" id="2_wave"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_boss_slam.tres" id="3_slam"]
+[ext_resource type="Resource" path="res://resources/attacks/attack_boss_sweep.tres" id="4_sweep"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/npc_cartografo__placeholder.png" id="5_sprite"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"madre_hueca"
+display_name = "La Madre Hueca"
+max_health = 280
+poise = 35
+currency_drop = 170
+move_speed = 40.0
+chase_speed = 60.0
+detection_range = 280.0
+attack_range = 180.0
+is_flying = false
+patrol_distance = 20.0
+attack_data = ExtResource("2_wave")
+second_attack = ExtResource("3_slam")
+third_attack = ExtResource("4_sweep")
+attack_cooldown = 1.0
+stagger_time = 0.4
+sprite_texture = ExtResource("5_sprite")
+sprite_scale = Vector2(1.2, 1.2)
+tint = Color(0.62, 0.78, 0.52, 1)
