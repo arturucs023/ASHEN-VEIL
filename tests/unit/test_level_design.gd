@@ -128,6 +128,72 @@ func test_spawn_cells_are_inside_rooms_and_on_surfaces() -> void:
 					assert_true(below == "#" or below == "=", "Spawn sin superficie en %s/%s (%d,%d)" % [region_id, room["id"], x, y])
 
 
+func test_room_platforms_are_reachable_from_the_floor() -> void:
+	for room_id in RoomLibrary.DEFS.keys():
+		var rows := RoomLibrary.build(room_id as StringName)
+		var surfaces := _surfaces(rows)
+		var reachable := {}
+		var queue: Array[Dictionary] = []
+
+		for surface in surfaces:
+			if int(surface["y"]) >= RoomLibrary.FLOOR_ROW:
+				reachable[_surface_key(surface)] = true
+				queue.append(surface)
+
+		while not queue.is_empty():
+			var current: Dictionary = queue.pop_front()
+			for candidate in surfaces:
+				var key := _surface_key(candidate)
+				if reachable.has(key):
+					continue
+				if not _can_traverse(current, candidate):
+					continue
+				reachable[key] = true
+				queue.append(candidate)
+
+		for surface in surfaces:
+			if int(surface["x1"]) - int(surface["x0"]) < 1:
+				continue
+			assert_true(reachable.has(_surface_key(surface)), "Plataforma inalcanzable en %s: %s" % [room_id, surface])
+
+
+func _surfaces(rows: PackedStringArray) -> Array[Dictionary]:
+	var surfaces: Array[Dictionary] = []
+	for y in range(1, RoomLibrary.HEIGHT):
+		var x := 0
+		while x < RoomLibrary.WIDTH:
+			var cell := rows[y][x]
+			var is_surface := (cell == "#" or cell == "=") and rows[y - 1][x] != "#" and rows[y - 1][x] != "="
+			if not is_surface:
+				x += 1
+				continue
+			var start := x
+			while x < RoomLibrary.WIDTH and rows[y][x] == cell and rows[y - 1][x] != "#" and rows[y - 1][x] != "=":
+				x += 1
+			surfaces.append({"y": y, "x0": start, "x1": x - 1})
+	return surfaces
+
+
+func _surface_key(surface: Dictionary) -> String:
+	return "%d:%d:%d" % [surface["y"], surface["x0"], surface["x1"]]
+
+
+func _can_traverse(from_surface: Dictionary, to_surface: Dictionary) -> bool:
+	var from_y := int(from_surface["y"])
+	var to_y := int(to_surface["y"])
+	var gap := maxi(0, maxi(int(from_surface["x0"]), int(to_surface["x0"])) - mini(int(from_surface["x1"]), int(to_surface["x1"])) - 1)
+	if gap > 4:
+		return false
+	if to_y < from_y:
+		return from_y - to_y <= 3
+	return true
+	for region_id in RegionLibrary.all_ids():
+		var rows := LevelMap.build(region_id)
+		assert_eq(rows.size(), LevelMap.MAP_HEIGHT, "Alto incorrecto en %s" % region_id)
+		for y in range(rows.size()):
+			assert_eq(rows[y].length(), LevelMap.MAP_WIDTH, "Fila %d con ancho incorrecto en %s" % [y, region_id])
+
+
 func test_assembled_maps_have_correct_dimensions() -> void:
 	for region_id in RegionLibrary.all_ids():
 		var rows := LevelMap.build(region_id)

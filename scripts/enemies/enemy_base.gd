@@ -36,6 +36,8 @@ var _phase: int = 1
 var _defeated: bool = false
 var _base_collision_layer: int = 0
 var _base_collision_mask: int = 0
+var _base_sprite_scale: Vector2 = Vector2.ONE
+var _visual_time: float = 0.0
 
 
 func _ready() -> void:
@@ -56,6 +58,7 @@ func _ready() -> void:
 				sprite.texture = data.sprite_texture
 			sprite.scale = data.sprite_scale
 			sprite.modulate = data.tint
+			_base_sprite_scale = data.sprite_scale
 		if data.attack_data != null:
 			_current_attack = data.attack_data
 
@@ -294,7 +297,31 @@ func _flash() -> void:
 
 
 func _update_sprite() -> void:
+	_visual_time += get_physics_process_delta_time()
 	sprite.flip_h = facing < 0
+	sprite.position = Vector2(0.0, -28.0)
+	sprite.rotation = 0.0
+	sprite.scale = _base_sprite_scale
+
+	match state:
+		State.PATROL, State.CHASE:
+			var speed_scale := 1.0 if data == null or not data.is_flying else 1.6
+			var bob := sin(_visual_time * 9.0 * speed_scale) * 1.5
+			var squash := 1.0 + sin(_visual_time * 9.0 * speed_scale) * 0.035
+			sprite.position.y += bob
+			sprite.scale = _base_sprite_scale * Vector2(1.0 / squash, squash)
+		State.WINDUP:
+			sprite.rotation = -0.10 * facing
+			sprite.scale = _base_sprite_scale * Vector2(1.06, 0.95)
+		State.ACTIVE:
+			sprite.position.x = facing * 4.0
+			sprite.rotation = 0.14 * facing
+			sprite.scale = _base_sprite_scale * Vector2(1.10, 0.92)
+		State.RECOVER:
+			sprite.scale = _base_sprite_scale * Vector2(0.97, 1.02)
+		State.STAGGER:
+			sprite.rotation = sin(_visual_time * 28.0) * 0.12
+			sprite.position.x = sin(_visual_time * 22.0) * 2.0
 
 
 func _on_health_damaged(_amount: int, remaining: int) -> void:

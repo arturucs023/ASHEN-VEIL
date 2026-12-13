@@ -23,7 +23,7 @@
 | **4. IA y jefes** | Enemigos variados y jefes reutilizables | FSM, enemigo a distancia, 7 jefes, fases | Enemigos y jefes funcionales | **Completada (automatizada)**; tuning y mecánicas únicas pendientes |
 | **5. Mundo y exploración** | Construir el mundo interconectado | Hub + 7 regiones, 46 salas, puertas, atajos, checkpoints | Mundo navegable y conectado | **Estructura completa**; contenido por región pendiente |
 | **6. Narrativa y contenido** | NPCs, misiones, lore y finales | Diálogos, misiones, flags, finales | Historia con principio y final | **Completada (base)**; contenido ampliable |
-| **7. Arte definitivo** | Sustituir placeholders | Sprites, animaciones, tilesets, UI, retratos | Coherencia visual completa | **Pendiente**; arte placeholder identificado |
+| **7. Arte definitivo** | Sustituir placeholders | Sprites, animaciones, tilesets, UI, retratos | Coherencia visual completa | **Parcial**: tema, icono, VFX y animación procedural; 33 placeholders siguen activos |
 | **8. Audio y presentación** | Identidad sonora y juice | Música, SFX, partículas, cámara | Audio integrado | **Implementado (procedural)**; mezcla final pendiente |
 | **9. UI y accesibilidad** | Interfaz completa y opciones | Menús, settings, remapeo, subtítulos, accesibilidad | UI completa y usable | **Implementado (base)**; tema pixel final pendiente |
 | **10. QA y optimización** | Estabilizar y balancear | Tests, playtests, rendimiento, accesibilidad, guardado | Release candidate estable | **Completada (automatizada)**; QA humano pendiente |

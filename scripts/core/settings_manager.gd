@@ -8,10 +8,10 @@ signal changed
 
 const SETTINGS_PATH := "user://settings.cfg"
 
-var master_volume: float = 0.8
-var music_volume: float = 0.7
-var sfx_volume: float = 0.8
-var ambience_volume: float = 0.7
+var master_volume: float = 0.7
+var music_volume: float = 0.5
+var sfx_volume: float = 0.55
+var ambience_volume: float = 0.4
 var screen_shake: bool = true
 var flashes: bool = true
 var fullscreen: bool = false

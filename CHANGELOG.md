@@ -6,9 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
-### Próximo
+### Iteración de feedback
 
-- Fase 10: QA y optimización.
+- Salto aumentado y geometría de plataformas corregida; nuevo test de alcanzabilidad de salas.
+- Test de altura de salto en integración.
+- Animación procedural de enemigos: bob, squash, anticipación, lunge y stagger.
+- Menú principal con campana de fondo, partículas de ceniza y pulso del título.
+- Tema global de UI y icono del juego en pixel art.
+- Audio suavizado, reverb por bus y volúmenes por defecto más bajos.
+- Chispas de impacto y números de daño.
 
 ## [0.9.0] - 2026-12-13
 

@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_overlay.tscn" id="2_settings"]
 [ext_resource type="Texture2D" path="res://icon.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/art/vfx/particle_spark__placeholder.png" id="4_particle"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/bell__placeholder.png" id="5_bell"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -19,6 +21,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.035, 0.03, 0.04, 1)
+
+[node name="BellBackdrop" type="TextureRect" parent="."]
+modulate = Color(0.45, 0.4, 0.3, 0.12)
+offset_left = 224.0
+offset_top = 2.0
+offset_right = 416.0
+offset_bottom = 290.0
+mouse_filter = 2
+texture = ExtResource("5_bell")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AshParticles" type="CPUParticles2D" parent="."]
+position = Vector2(320, 170)
+amount = 48
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, 1)
+spread = 25.0
+gravity = Vector2(0, 6)
+initial_velocity_min = 6.0
+initial_velocity_max = 16.0
+scale_amount_min = 0.4
+scale_amount_max = 1.2
+color = Color(0.55, 0.5, 0.45, 0.45)
+texture = ExtResource("4_particle")
 
 [node name="Title" type="Label" parent="."]
 offset_left = 80.0
@@ -50,6 +80,14 @@ theme_override_font_sizes/font_size = 12
 text = "Un peregrinaje bajo el Velo de Ceniza"
 horizontal_alignment = 1
 
+[node name="VeilLine" type="ColorRect" parent="."]
+offset_left = 170.0
+offset_top = 154.0
+offset_right = 470.0
+offset_bottom = 155.0
+color = Color(0.35, 0.1, 0.1, 0.8)
+mouse_filter = 2
+
 [node name="Center" type="CenterContainer" parent="."]
 offset_left = 180.0
 offset_top = 180.0
@@ -74,6 +112,16 @@ text = "Opciones"
 [node name="QuitButton" type="Button" parent="Center/VBox"]
 custom_minimum_size = Vector2(220, 34)
 text = "Salir"
+
+[node name="Quote" type="Label" parent="."]
+offset_left = 80.0
+offset_top = 316.0
+offset_right = 560.0
+offset_bottom = 332.0
+theme_override_colors/font_color = Color(0.42, 0.38, 0.34, 1)
+theme_override_font_sizes/font_size = 10
+text = "«La ceniza no destruye. Olvida.»"
+horizontal_alignment = 1
 
 [node name="Footer" type="Label" parent="."]
 offset_left = 80.0

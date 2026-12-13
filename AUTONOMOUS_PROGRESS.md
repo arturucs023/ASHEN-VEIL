@@ -23,12 +23,21 @@
 
 ## Última verificación conocida
 
-- Tests unitarios: **36/36 PASS**.
+- Tests unitarios: **37/37 PASS**.
 - Integración del slice: **10/10 PASS**.
-- Combate aislado: **3/3 PASS**.
+- Combate aislado: **4/4 PASS** (incluye altura de salto).
 - Arranque de las 8 regiones: **8/8 exit 0**.
-- QA audit: **PASS** (184 recursos, 33 placeholders, mapas ~1–19 ms, nivel ~41–48 ms).
-- Binario exportado `AshenVeil.exe --headless --quit-after 5`: **exit 0**.
+- QA audit: **PASS** (189 recursos, 34 placeholders, mapas ~1–17 ms, nivel ~48 ms).
+- Binario exportado `AshenVeil.exe --headless --quit-after 10`: **exit 0**.
+
+## Última iteración de feedback
+
+- Salto aumentado y plataformas reposicionadas; test geométrico de alcanzabilidad.
+- Animación procedural de enemigos.
+- Menú principal más atmosférico (campana, ceniza, pulso).
+- Audio suavizado, reverb y volúmenes por defecto más bajos.
+- Chispas de impacto y números de daño.
+- Tema de UI e icono.
 
 ## Cómo reanudar
 

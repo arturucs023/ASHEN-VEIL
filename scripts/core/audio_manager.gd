@@ -49,6 +49,9 @@ func _ready() -> void:
 	_ensure_bus("SFX")
 	_ensure_bus("Ambience")
 	_ensure_bus("Music")
+	_add_reverb("SFX", 0.45, 0.22)
+	_add_reverb("Ambience", 0.65, 0.35)
+	_add_reverb("Music", 0.55, 0.25)
 
 	for _i in range(SFX_POOL_SIZE):
 		var player := AudioStreamPlayer.new()
@@ -67,7 +70,7 @@ func _ready() -> void:
 	add_child(_music_player)
 
 
-func play_sfx(sfx_id: StringName, pitch_variation: float = 0.08) -> void:
+func play_sfx(sfx_id: StringName, pitch_variation: float = 0.04) -> void:
 	var stream := SFX.get(sfx_id) as AudioStream
 	if stream == null or _sfx_pool.is_empty():
 		return
@@ -136,6 +139,21 @@ func _ensure_bus(bus_name: String) -> void:
 	var index := AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, bus_name)
 	AudioServer.set_bus_send(index, "Master")
+
+
+func _add_reverb(bus_name: String, room_size: float, wet: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		return
+	for effect_index in range(AudioServer.get_bus_effect_count(index)):
+		if AudioServer.get_bus_effect(index, effect_index) is AudioEffectReverb:
+			return
+	var reverb := AudioEffectReverb.new()
+	reverb.room_size = room_size
+	reverb.damping = 0.6
+	reverb.wet = wet
+	reverb.dry = 1.0 - wet * 0.4
+	AudioServer.add_bus_effect(index, reverb)
 
 
 func _exit_tree() -> void:

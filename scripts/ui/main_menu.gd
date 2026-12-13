@@ -7,6 +7,8 @@ extends Control
 @onready var options_button: Button = $Center/VBox/OptionsButton
 @onready var quit_button: Button = $Center/VBox/QuitButton
 @onready var settings_overlay: CanvasLayer = $SettingsOverlay
+@onready var title: Label = $Title
+@onready var icon: TextureRect = $Icon
 
 
 func _ready() -> void:
@@ -17,6 +19,15 @@ func _ready() -> void:
 	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	continue_button.grab_focus()
+	_start_pulse()
+
+
+func _start_pulse() -> void:
+	var tween := create_tween().set_loops()
+	tween.tween_property(title, "modulate:a", 0.62, 2.6).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(icon, "modulate:a", 0.65, 2.6)
+	tween.tween_property(title, "modulate:a", 1.0, 2.6).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(icon, "modulate:a", 1.0, 2.6)
 
 
 func _on_continue_pressed() -> void:

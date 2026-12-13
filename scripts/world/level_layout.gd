@@ -94,7 +94,7 @@ const ROOMS_MARCHITAS := [
 		"spawns": [
 			{"type": &"enemy", "enemy": &"cuervo", "cell": [14, 12]},
 			{"type": &"enemy", "enemy": &"cuervo", "cell": [26, 12]},
-			{"type": &"weapon", "item": &"badajo", "cell": [20, 10]},
+			{"type": &"weapon", "item": &"badajo", "cell": [20, 13]},
 		],
 	},
 	{

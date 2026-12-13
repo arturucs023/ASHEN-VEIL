@@ -129,65 +129,66 @@ def normalize(samples: list[float], peak: float = 0.85) -> list[float]:
 
 
 def generate_sfx() -> None:
-    # Weapon swings.
-    n = seconds(0.14)
-    raw = lowpass(noise(0.14, 11), 0.22)
-    write_wav(os.path.join(SFX_DIR, "sfx_swing_light.wav"), normalize([raw[i] * env_exp(n, 0.05)[i] for i in range(n)], 0.55))
+    # Weapon swings: soft air with a low tonal body.
+    n = seconds(0.16)
+    whoosh = mix(sweep(420, 170, n, 0.10), [s * 0.22 for s in lowpass(noise(0.16, 11), 0.10)])
+    write_wav(os.path.join(SFX_DIR, "sfx_swing_light.wav"), normalize([whoosh[i] * env_exp(n, 0.06)[i] for i in range(n)], 0.4))
 
-    n = seconds(0.26)
-    raw = lowpass(noise(0.26, 12), 0.12)
-    write_wav(os.path.join(SFX_DIR, "sfx_swing_heavy.wav"), normalize([raw[i] * env_exp(n, 0.09)[i] for i in range(n)], 0.7))
+    n = seconds(0.28)
+    heavy = mix(sweep(220, 90, n, 0.16), [s * 0.3 for s in lowpass(noise(0.28, 12), 0.08)])
+    write_wav(os.path.join(SFX_DIR, "sfx_swing_heavy.wav"), normalize([heavy[i] * env_exp(n, 0.1)[i] for i in range(n)], 0.5))
 
-    # Impacts.
-    n = seconds(0.18)
-    body = sweep(120, 55, n, 0.8)
-    grit = lowpass(noise(0.18, 21), 0.3)
-    write_wav(os.path.join(SFX_DIR, "sfx_hit_flesh.wav"), normalize(mix([body[i] * env_exp(n, 0.045)[i] for i in range(n)], [grit[i] * env_exp(n, 0.03)[i] * 0.5 for i in range(n)]), 0.8))
+    # Impacts: deep body, restrained grit.
+    n = seconds(0.2)
+    body = sweep(100, 45, n, 0.8)
+    grit = lowpass(noise(0.2, 21), 0.2)
+    write_wav(os.path.join(SFX_DIR, "sfx_hit_flesh.wav"), normalize(mix([body[i] * env_exp(n, 0.05)[i] for i in range(n)], [grit[i] * env_exp(n, 0.03)[i] * 0.25 for i in range(n)]), 0.6))
 
-    metal = bell(880, 0.22, 0.5)
-    grit = lowpass(noise(0.22, 31), 0.4)
-    write_wav(os.path.join(SFX_DIR, "sfx_hit_metal.wav"), normalize(mix(metal, [grit[i] * env_exp(len(grit), 0.04)[i] * 0.35 for i in range(len(grit))]), 0.75))
+    metal = bell(660, 0.32, 0.45)
+    grit = lowpass(noise(0.32, 31), 0.25)
+    write_wav(os.path.join(SFX_DIR, "sfx_hit_metal.wav"), normalize(mix(metal, [grit[i] * env_exp(len(grit), 0.04)[i] * 0.15 for i in range(len(grit))]), 0.5))
 
     # Defensive feedback.
-    write_wav(os.path.join(SFX_DIR, "sfx_parry.wav"), normalize(bell(1240, 0.42, 0.8), 0.8))
-    block = mix(bell(280, 0.18, 0.4), [s * 0.25 for s in lowpass(noise(0.18, 41), 0.5)])
-    write_wav(os.path.join(SFX_DIR, "sfx_block.wav"), normalize(block, 0.7))
+    parry = mix(bell(660, 0.65, 0.55), bell(990, 0.5, 0.3))
+    write_wav(os.path.join(SFX_DIR, "sfx_parry.wav"), normalize(parry, 0.55))
+    block = mix(bell(180, 0.28, 0.4), [s * 0.12 for s in lowpass(noise(0.28, 41), 0.3)])
+    write_wav(os.path.join(SFX_DIR, "sfx_block.wav"), normalize(block, 0.5))
 
     # Movement.
-    n = seconds(0.2)
-    cloth = highpass(lowpass(noise(0.2, 51), 0.25), 0.02)
-    write_wav(os.path.join(SFX_DIR, "sfx_dodge.wav"), normalize([cloth[i] * env_exp(n, 0.06)[i] for i in range(n)], 0.5))
+    n = seconds(0.22)
+    cloth = highpass(lowpass(noise(0.22, 51), 0.12), 0.01)
+    write_wav(os.path.join(SFX_DIR, "sfx_dodge.wav"), normalize([cloth[i] * env_exp(n, 0.07)[i] for i in range(n)], 0.32))
 
     n = seconds(0.07)
-    step = lowpass(noise(0.07, 61), 0.18)
-    write_wav(os.path.join(SFX_DIR, "sfx_footstep.wav"), normalize([step[i] * env_exp(n, 0.02)[i] for i in range(n)], 0.4))
+    step = lowpass(noise(0.07, 61), 0.1)
+    write_wav(os.path.join(SFX_DIR, "sfx_footstep.wav"), normalize([step[i] * env_exp(n, 0.02)[i] for i in range(n)], 0.22))
+
+    n = seconds(0.18)
+    jump = sweep(220, 340, n, 0.3)
+    write_wav(os.path.join(SFX_DIR, "sfx_jump.wav"), normalize([jump[i] * env_exp(n, 0.06)[i] for i in range(n)], 0.3))
 
     n = seconds(0.16)
-    jump = sweep(230, 420, n, 0.4)
-    write_wav(os.path.join(SFX_DIR, "sfx_jump.wav"), normalize([jump[i] * env_exp(n, 0.05)[i] for i in range(n)], 0.45))
-
-    n = seconds(0.14)
-    land = sweep(110, 50, n, 0.7)
-    write_wav(os.path.join(SFX_DIR, "sfx_land.wav"), normalize([land[i] * env_exp(n, 0.04)[i] for i in range(n)], 0.6))
+    land = sweep(95, 42, n, 0.7)
+    write_wav(os.path.join(SFX_DIR, "sfx_land.wav"), normalize([land[i] * env_exp(n, 0.045)[i] for i in range(n)], 0.45))
 
     # World feedback.
-    checkpoint = mix(bell(440, 1.4, 0.7), pad(seconds(1.4), [110.0, 165.0], 0.12, 0.2))
-    write_wav(os.path.join(SFX_DIR, "sfx_checkpoint.wav"), normalize(checkpoint, 0.75))
+    checkpoint = mix(bell(330, 2.0, 0.55), pad(seconds(2.0), [110.0, 165.0], 0.08, 0.15))
+    write_wav(os.path.join(SFX_DIR, "sfx_checkpoint.wav"), normalize(checkpoint, 0.55))
 
-    pickup = mix(bell(660, 0.3, 0.4), bell(990, 0.35, 0.3))
-    write_wav(os.path.join(SFX_DIR, "sfx_pickup.wav"), normalize(pickup, 0.65))
+    pickup = mix(bell(523, 0.5, 0.3), bell(784, 0.55, 0.22))
+    write_wav(os.path.join(SFX_DIR, "sfx_pickup.wav"), normalize(pickup, 0.45))
 
-    n = seconds(1.8)
-    death = mix(bell(110, 1.8, 0.8), [s * 0.3 for s in lowpass(noise(1.8, 71), 0.05)])
-    write_wav(os.path.join(SFX_DIR, "sfx_death.wav"), normalize(death, 0.8))
+    n = seconds(2.2)
+    death = mix(bell(82, 2.2, 0.65), [s * 0.18 for s in lowpass(noise(2.2, 71), 0.03)])
+    write_wav(os.path.join(SFX_DIR, "sfx_death.wav"), normalize(death, 0.6))
 
-    n = seconds(0.22)
-    wave_sound = mix(sweep(720, 280, n, 0.4), [s * 0.2 for s in lowpass(noise(0.22, 81), 0.3)])
-    write_wav(os.path.join(SFX_DIR, "sfx_projectile.wav"), normalize(wave_sound, 0.55))
+    n = seconds(0.24)
+    wave_sound = mix(sweep(600, 240, n, 0.25), [s * 0.12 for s in lowpass(noise(0.24, 81), 0.2)])
+    write_wav(os.path.join(SFX_DIR, "sfx_projectile.wav"), normalize(wave_sound, 0.4))
 
     n = seconds(0.05)
-    click = [math.sin(2.0 * math.pi * 1800 * i / SAMPLE_RATE) * env_exp(n, 0.008)[i] for i in range(n)]
-    write_wav(os.path.join(SFX_DIR, "sfx_ui_click.wav"), normalize(click, 0.35))
+    click = [math.sin(2.0 * math.pi * 900 * i / SAMPLE_RATE) * env_exp(n, 0.008)[i] for i in range(n)]
+    write_wav(os.path.join(SFX_DIR, "sfx_ui_click.wav"), normalize(click, 0.2))
 
 
 def ambient_track(seed: int, drone_freqs: list[float], noise_alpha: float, noise_amp: float, lfo: float) -> list[float]:
@@ -197,9 +198,9 @@ def ambient_track(seed: int, drone_freqs: list[float], noise_alpha: float, noise
     wind = [0.0] * length
     for i in range(length):
         t = i / SAMPLE_RATE
-        wind[i] = raw_noise[i] * noise_amp * (0.6 + 0.4 * math.sin(2.0 * math.pi * lfo * t))
+        wind[i] = raw_noise[i] * noise_amp * 0.65 * (0.6 + 0.4 * math.sin(2.0 * math.pi * lfo * t))
     drone = pad(length, drone_freqs, 0.12, lfo * 0.5)
-    return normalize(loop_crossfade(mix(wind, drone), 12.0, 1.0), 0.55)
+    return normalize(loop_crossfade(mix(wind, drone), 12.0, 1.0), 0.4)
 
 
 def generate_ambience() -> None:
@@ -225,8 +226,8 @@ def generate_music() -> None:
     beat = 60.0 / bpm
     rng = random.Random(201)
 
-    # Low drone.
-    drone = pad(length, [55.0, 82.4, 110.0], 0.09, 0.05)
+    # Low drone and slow choir.
+    drone = pad(length, [55.0, 82.4, 110.0, 164.8], 0.12, 0.05)
     for i in range(length):
         track[i] += drone[i]
 
@@ -237,29 +238,29 @@ def generate_music() -> None:
     while t < duration - 0.5:
         index = seconds(t)
         if step % 4 == 0:
-            kick_len = seconds(0.25)
-            kick = sweep(90, 42, kick_len, 0.5)
-            kenv = env_exp(kick_len, 0.07)
+            kick_len = seconds(0.3)
+            kick = sweep(80, 38, kick_len, 0.38)
+            kenv = env_exp(kick_len, 0.08)
             for i in range(kick_len):
                 if index + i < length:
                     track[index + i] += kick[i] * kenv[i]
         if step % 4 == 2:
-            snare_len = seconds(0.16)
-            snare = lowpass(noise(0.16, rng.randint(1, 9999)), 0.35)
+            snare_len = seconds(0.2)
+            snare = lowpass(noise(0.2, rng.randint(1, 9999)), 0.22)
             senv = env_exp(snare_len, 0.05)
             for i in range(snare_len):
                 if index + i < length:
-                    track[index + i] += snare[i] * senv[i] * 0.35
+                    track[index + i] += snare[i] * senv[i] * 0.18
         if step % 8 == 0:
             note = motif[(step // 8) % len(motif)]
-            tone_len = seconds(1.2)
-            tone = bell(note, 1.2, 0.22)
+            tone_len = seconds(1.6)
+            tone = bell(note, 1.6, 0.14)
             for i in range(min(tone_len, length - index)):
                 track[index + i] += tone[i]
         t += beat / 2.0
         step += 1
 
-    looped = normalize(loop_crossfade(track, 16.0, 1.0), 0.65)
+    looped = normalize(loop_crossfade(track, 16.0, 1.0), 0.55)
     write_wav(os.path.join(MUS_DIR, "mus_boss.wav"), looped)
 
 

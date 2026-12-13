@@ -33,6 +33,7 @@ func _run() -> void:
 	_dummy.attack_enabled = false
 
 	await _test_light_attack()
+	await _test_jump_height()
 	await _test_block()
 	await _test_parry()
 
@@ -63,6 +64,25 @@ func _test_light_attack() -> void:
 		_fail("El ataque ligero no dañó al dummy (%d -> %d)." % [health_before, health_after])
 	if stamina_after >= stamina_before:
 		_fail("El ataque ligero no consumió stamina (%.1f -> %.1f)." % [stamina_before, stamina_after])
+
+
+func _test_jump_height() -> void:
+	_reset_actors(Vector2(200.0, 240.0), 1)
+	await physics_frame
+
+	var start_y := _player.global_position.y
+	Input.action_press("jump")
+	await physics_frame
+	await physics_frame
+	Input.action_release("jump")
+
+	var max_height := 0.0
+	for _i in range(60):
+		await physics_frame
+		max_height = maxf(max_height, start_y - _player.global_position.y)
+
+	if max_height < 56.0:
+		_fail("El salto alcanza solo %.1f px; se esperaban al menos 56 px (3.5 tiles)." % max_height)
 
 
 func _test_block() -> void:
@@ -153,8 +173,8 @@ func _fail(message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("  PASS  combat_flow (attack, block, parry)")
-		print("Integration tests: 3 passed | 0 failed")
+		print("  PASS  combat_flow (attack, jump height, block, parry)")
+		print("Integration tests: 4 passed | 0 failed")
 		quit(0)
 	else:
 		print("Integration tests: 0 passed | %d failed" % _failures.size())
