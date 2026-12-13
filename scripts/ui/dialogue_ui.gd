@@ -18,6 +18,10 @@ func _ready() -> void:
 	panel.visible = false
 
 
+func is_open() -> bool:
+	return panel.visible
+
+
 func start(speaker: String, lines: Array[String]) -> void:
 	if lines.is_empty():
 		return

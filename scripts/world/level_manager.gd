@@ -22,6 +22,7 @@ const NAMES_MASK_SCENE := preload("res://scenes/world/names_mask.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/ui/dialogue_ui.tscn")
 const DEATH_SCENE := preload("res://scenes/ui/death_overlay.tscn")
+const PAUSE_SCENE := preload("res://scenes/ui/pause_menu.tscn")
 
 const ENEMY_DATA := {
 	&"peregrino": preload("res://resources/enemies/enemy_peregrino.tres"),
@@ -79,6 +80,10 @@ func _process(_delta: float) -> void:
 		var room_id: StringName = room["id"]
 		if room_id != _current_room_id:
 			_current_room_id = room_id
+			var game_state := get_node_or_null("/root/GameState")
+			if game_state != null:
+				game_state.current_room = room_id
+				game_state.mark_room_visited(room_id)
 			if _hud != null and _hud.has_method("set_room_name"):
 				_hud.set_room_name(str(room["name"]))
 
@@ -210,6 +215,10 @@ func _spawn_world_entities() -> void:
 					_spawn_pickup(spawn_data, position, true)
 				&"armor":
 					_spawn_pickup(spawn_data, position, false)
+				&"material":
+					_spawn_item_pickup(spawn_data, position, true)
+				&"consumable":
+					_spawn_item_pickup(spawn_data, position, false)
 				&"shortcut":
 					_spawn_shortcut(spawn_data, position)
 
@@ -276,6 +285,30 @@ func _spawn_pickup(spawn_data: Dictionary, position: Vector2, is_weapon: bool) -
 	_entity_container.add_child(pickup)
 
 
+func _spawn_item_pickup(spawn_data: Dictionary, position: Vector2, is_material: bool) -> void:
+	var item_id: StringName = spawn_data.get("item", &"")
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null and game_state.has_item(item_id):
+		return
+
+	var pickup := PICKUP_SCENE.instantiate() as WorldPickup
+	pickup.item_id = item_id
+	pickup.global_position = position
+	if is_material:
+		var material := ItemLibrary.material(item_id)
+		if material == null:
+			return
+		pickup.material_data = material
+		pickup.item_name = material.display_name
+	else:
+		var consumable := ItemLibrary.consumable(item_id)
+		if consumable == null:
+			return
+		pickup.consumable = consumable
+		pickup.item_name = consumable.display_name
+	_entity_container.add_child(pickup)
+
+
 func _spawn_shortcut(spawn_data: Dictionary, position: Vector2) -> void:
 	var gate := GATE_SCENE.instantiate() as ShortcutGate
 	gate.shortcut_id = spawn_data.get("id", &"shortcut")
@@ -289,6 +322,9 @@ func _create_ui() -> void:
 
 	var dialogue := DIALOGUE_SCENE.instantiate()
 	add_child(dialogue)
+
+	var pause := PAUSE_SCENE.instantiate()
+	add_child(pause)
 
 	_death_overlay = DEATH_SCENE.instantiate() as CanvasLayer
 	add_child(_death_overlay)

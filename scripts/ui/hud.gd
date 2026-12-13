@@ -13,6 +13,8 @@ extends CanvasLayer
 @onready var boss_bar: StatBar = $Root/BossContainer/BossBar
 @onready var room_label: Label = $Root/RoomLabel
 @onready var victory_label: Label = $Root/VictoryLabel
+@onready var wax_label: Label = $Root/WaxLabel
+@onready var level_label: Label = $Root/LevelLabel
 
 
 func _ready() -> void:
@@ -42,9 +44,13 @@ func _process(_delta: float) -> void:
 	if game_state != null:
 		names_label.text = "NOMBRES  %d" % game_state.player_names
 		lost_names_label.visible = game_state.has_lost_names
+		wax_label.text = "Cera  ×%d" % game_state.item_count(&"name_wax")
+		level_label.text = "Nv. %d" % game_state.stats.level
 	else:
 		names_label.text = "NOMBRES  0"
 		lost_names_label.visible = false
+		wax_label.text = "Cera  ×0"
+		level_label.text = "Nv. 1"
 
 	var boss := get_tree().get_first_node_in_group("boss") as EnemyBase
 	if boss != null and boss.state != EnemyBase.State.DEAD:

@@ -60,6 +60,8 @@ func _initialize() -> void:
 	_pickup("pickup_armor__placeholder.png", true)
 	_npc_cartografo("npc_cartografo__placeholder.png")
 	_names_mask("names_mask__placeholder.png")
+	_item_wax("item_wax__placeholder.png")
+	_item_shard("item_shard__placeholder.png")
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
 	_slash("slash_heavy__placeholder.png", Color("#e8a35a"), 3, 1.25)
@@ -499,3 +501,31 @@ func _names_mask(filename: String) -> void:
 	for i in range(4):
 		_px(image, 6 + i, 6 + i * 3, Color("#8a2b2b"))
 	_save(image, OUT_VFX + filename)
+
+
+func _item_wax(filename: String) -> void:
+	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	_rect(image, 5, 6, 6, 8, Color("#7a4a22"))
+	_rect(image, 6, 7, 4, 6, Color("#a86a2e"))
+	_rect(image, 6, 13, 4, 2, Color("#4a2e18"))
+	_px(image, 7, 4, Color("#e8a35a"))
+	_px(image, 8, 3, Color("#f1d27a"))
+	_px(image, 8, 2, Color("#f7e8a8"))
+	_px(image, 4, 8, Color("#d8b36a"))
+	_save(image, OUT_ENV + filename)
+
+
+func _item_shard(filename: String) -> void:
+	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var points := [Vector2i(8, 1), Vector2i(12, 6), Vector2i(10, 14), Vector2i(5, 12), Vector2i(3, 6)]
+	var color := Color("#7a8a9a")
+	var light := Color("#c0d0e0")
+	for i in range(points.size()):
+		var a: Vector2i = points[i]
+		var b: Vector2i = points[(i + 1) % points.size()]
+		_line(image, a.x, a.y, b.x, b.y, color)
+	_line(image, 8, 1, 6, 14, light)
+	_px(image, 7, 6, Color("#e0ecf8"))
+	_save(image, OUT_ENV + filename)

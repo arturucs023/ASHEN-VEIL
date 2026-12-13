@@ -58,7 +58,7 @@ const ROOMS := [
 	},
 	{
 		"id": &"refugio", "name": "Refugio del Cartógrafo", "template": &"refuge", "col": 1, "row": 1,
-		"spawns": [{"type": &"npc", "npc": &"cartografo", "cell": [20, 19]}],
+		"spawns": [{"type": &"npc", "npc": &"cartografo", "cell": [20, 19]}, {"type": &"consumable", "item": &"name_wax", "cell": [12, 19]}],
 	},
 	{
 		"id": &"sala_sellada", "name": "Sala Sellada", "template": &"corridor", "col": 0, "row": 1,
@@ -85,7 +85,7 @@ const ROOMS := [
 	},
 	{
 		"id": &"balcon", "name": "Balcón de Ceniza", "template": &"balcony", "col": 1, "row": 0,
-		"spawns": [{"type": &"armor", "item": &"ashen_mantle", "cell": [32, 8]}],
+		"spawns": [{"type": &"armor", "item": &"ashen_mantle", "cell": [32, 8]}, {"type": &"material", "item": &"name_shard", "cell": [20, 19]}],
 	},
 	{
 		"id": &"arena", "name": "Arena del Sepulturero", "template": &"boss_arena", "col": 0, "row": 0,

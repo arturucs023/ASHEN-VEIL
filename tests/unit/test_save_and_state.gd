@@ -46,6 +46,10 @@ func test_game_state_round_trip() -> void:
 	state.equipped_weapon = &"badajo"
 	state.set_npc_state(&"monja", &"met")
 	state.set_world_flag(&"puerta_capilla", true)
+	state.stats.vitality = 15
+	state.inventory["name_wax"] = 5
+	state.weapon_levels["badajo"] = 2
+	state.visited_rooms.append(&"capilla")
 
 	var data := state.to_dict()
 	var restored = GameStateScript.new()
@@ -60,6 +64,38 @@ func test_game_state_round_trip() -> void:
 	assert_eq(restored.equipped_weapon, &"badajo")
 	assert_eq(restored.get_npc_state(&"monja"), &"met")
 	assert_eq(restored.get_world_flag(&"puerta_capilla"), true)
+	assert_eq(restored.stats.vitality, 15)
+	assert_eq(restored.item_count(&"name_wax"), 5)
+	assert_eq(restored.weapon_level(&"badajo"), 2)
+	assert_true(restored.visited_rooms.has(&"capilla"))
 
 	state.free()
 	restored.free()
+
+
+func test_attribute_upgrade_spends_names_and_raises_level() -> void:
+	var state = GameStateScript.new()
+	state.player_names = 1000
+	var cost: int = state.stats.level_cost()
+	var vitality_before: int = state.stats.vitality
+	var level_before: int = state.stats.level
+
+	assert_true(state.upgrade_attribute(&"vitality"), "La mejora con Nombres suficientes debe funcionar.")
+	assert_eq(state.stats.vitality, vitality_before + 1)
+	assert_eq(state.stats.level, level_before + 1)
+	assert_eq(state.player_names, 1000 - cost)
+
+	state.player_names = 0
+	assert_false(state.upgrade_attribute(&"strength"), "Sin Nombres no se puede mejorar.")
+	state.free()
+
+
+func test_inventory_add_remove() -> void:
+	var state = GameStateScript.new()
+	state.inventory.clear()
+	state.add_item(&"name_shard", 2)
+	assert_eq(state.item_count(&"name_shard"), 2)
+	assert_true(state.remove_item(&"name_shard", 1))
+	assert_eq(state.item_count(&"name_shard"), 1)
+	assert_false(state.remove_item(&"name_shard", 2))
+	state.free()

@@ -8,7 +8,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 3: sistemas RPG completos (inventario, equipo, atributos, nivel, mapa).
+- Fase 4: ampliación de IA, variantes de enemigos y jefes múltiples.
+
+## [0.4.0] - 2026-12-13
+
+### Añadido
+
+- Atributos RPG de seis estadísticas y estadísticas derivadas.
+- Subida de nivel gastando Nombres.
+- Escalado de armas por atributos.
+- Inventario persistente con consumibles y materiales.
+- Refuerzo de armas con Fragmentos de Nombre.
+- Peso de equipamiento con efecto en la esquiva.
+- Menú de pausa con Inventario, Equipo, Atributos, Mapa y Sistema.
+- Vista esquemática del mapa de salas.
+- HUD ampliado con Cera, nivel y sala actual.
+- Persistencia de atributos, inventario, niveles de arma y salas visitadas.
+
+### Corregido
+
+- Conflicto entre el campo `material` y la propiedad nativa de Area2D.
+- Inferencia de tipos en tests de progresión.
 
 ## [0.3.0] - 2026-12-13
 

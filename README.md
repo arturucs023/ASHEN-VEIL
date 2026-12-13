@@ -2,7 +2,7 @@
 
 Action RPG 2D Soulslike de pixel art ambientado en un reino decadente donde los nombres se deshacen bajo un velo de ceniza.
 
-> Estado: **Fase 2 (vertical slice) implementada y verificada automáticamente**; pulido visual, audio y playtest manual pendientes.
+> Estado: **Fase 3 (sistemas RPG) implementada y verificada automáticamente**; UI pixel-art final, audio y playtest manual pendientes.
 > Motor: **Godot 4.x** (verificado con Godot 4.8 en Windows).
 > Documentación de diseño: [GDD](GAME_DESIGN_DOCUMENT.md) · [Diseño técnico](TECHNICAL_DESIGN.md) · [Dirección artística](ART_DIRECTION.md) · [Roadmap](ROADMAP.md).
 
@@ -21,7 +21,8 @@ El jugador encarna a **El Veedor**, el último miembro de una orden que custodia
 | 0. Preproducción | Completada | Proyecto Godot, estructura, input map, tests y documentación |
 | 1. Núcleo de combate | Completada (automatizada) | Combat Lab jugable; playtest manual pendiente |
 | 2. Vertical slice | Completada (automatizada) | 15 salas, enemigos, miniboss, checkpoint, HUD, menú, muerte y guardado |
-| 3. Sistemas RPG | En curso | Inventario, equipo, atributos, nivel y mapa |
+| 3. Sistemas RPG | Completada (automatizada) | Atributos, nivel, inventario, equipo, consumibles, materiales, mapa y pausa |
+| 4. IA y jefes | En curso | Ampliación de enemigos y jefes |
 
 El juego ya tiene un vertical slice jugable con menú principal, mundo explorable, combate, progresión básica, guardado y un miniboss. El arte y el audio siguen siendo provisionales.
 

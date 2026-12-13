@@ -8,6 +8,8 @@ extends Interactable
 @export var item_name: String = "Objeto"
 @export var weapon: WeaponData
 @export var armor: ArmorData
+@export var material_data: MaterialData
+@export var consumable: ConsumableData
 
 const TEX_WEAPON := preload("res://assets/art/environment/pickup_weapon__placeholder.png")
 const TEX_ARMOR := preload("res://assets/art/environment/pickup_armor__placeholder.png")
@@ -19,7 +21,14 @@ func _ready() -> void:
 	super._ready()
 	prompt_text = "E recoger %s" % item_name
 	add_to_group("pickup")
-	sprite.texture = TEX_ARMOR if armor != null else TEX_WEAPON
+	if armor != null:
+		sprite.texture = TEX_ARMOR
+	elif weapon != null:
+		sprite.texture = TEX_WEAPON
+	elif material_data != null and material_data.icon != null:
+		sprite.texture = material_data.icon
+	elif consumable != null and consumable.icon != null:
+		sprite.texture = consumable.icon
 
 
 func interact(player: Node) -> void:
@@ -33,8 +42,10 @@ func interact(player: Node) -> void:
 	if game_state != null:
 		game_state.acquire_item(item_id)
 		if weapon != null:
-			game_state.equipped_weapon = weapon.id
+			game_state.set_equipped_weapon(weapon.id)
 		if armor != null:
-			game_state.equipped_armor = armor.id
+			game_state.set_equipped_armor(armor.id)
+		if material_data != null or consumable != null:
+			game_state.add_item(item_id, 1)
 
 	queue_free()

@@ -41,6 +41,7 @@ func _run() -> void:
 		await _test_checkpoint_and_save()
 		await _test_pickups()
 		await _test_shortcut()
+		await _test_pause_menu_and_progression()
 		await _test_death_loop()
 
 	_save_manager.delete_save(1)
@@ -137,6 +138,21 @@ func _test_shortcut() -> void:
 	_check(gate.barrier.collision_layer == 0, "La barrera del atajo sigue activa.")
 
 
+func _test_pause_menu_and_progression() -> void:
+	var pause_menu := _level.get_node_or_null("PauseMenu")
+	_check(pause_menu != null, "No se encontró el menú de pausa.")
+	if pause_menu != null:
+		pause_menu._open()
+		for tab in [&"inventory", &"equipment", &"attributes", &"map", &"system"]:
+			pause_menu._set_tab(tab)
+		pause_menu._close()
+
+	var health_before := _player.health.max_health
+	_game_state.player_names = 1000
+	_check(_game_state.upgrade_attribute(&"vitality"), "No se pudo subir Vitalidad con Nombres.")
+	_check(_player.health.max_health > health_before, "La subida de nivel no se aplicó al jugador.")
+
+
 func _test_death_loop() -> void:
 	_player.global_position = _game_state.checkpoint_position
 	_game_state.player_names = 50
@@ -164,8 +180,8 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("  PASS  level_flow (entities, AI, checkpoint/save, pickups, shortcut, death)")
-		print("Integration tests: 6 passed | 0 failed")
+		print("  PASS  level_flow (entities, AI, checkpoint/save, pickups, shortcut, pause/progression, death)")
+		print("Integration tests: 7 passed | 0 failed")
 		get_tree().quit(0)
 	else:
 		print("Integration tests: 0 passed | %d failed" % _failures.size())

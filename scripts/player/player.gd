@@ -43,15 +43,6 @@ const TEX_DEATH := [
 const TEX_SLASH_LIGHT := preload("res://assets/art/vfx/slash_light__placeholder.png")
 const TEX_SLASH_HEAVY := preload("res://assets/art/vfx/slash_heavy__placeholder.png")
 
-const WEAPONS := {
-	&"sword_broken_voice": preload("res://resources/weapons/weapon_broken_voice.tres"),
-	&"badajo": preload("res://resources/weapons/weapon_badajo.tres"),
-}
-const ARMORS := {
-	&"mantle_veedor": preload("res://resources/items/armor_mantle_veedor.tres"),
-	&"ashen_mantle": preload("res://resources/items/armor_ashen_mantle.tres"),
-}
-
 @export_group("Movement")
 @export var move_speed: float = 112.0
 @export var acceleration: float = 1400.0
@@ -108,6 +99,8 @@ var _weapon_damage_bonus: int = 0
 var _defense: int = 0
 var _weapon_name: String = "Voz Quebrada"
 var _armor_name: String = "Manto del Veedor"
+var _weapon_data: WeaponData
+var _armor_data: ArmorData
 
 
 func _ready() -> void:
@@ -118,6 +111,12 @@ func _ready() -> void:
 	hitbox.deactivate()
 	slash_sprite.visible = false
 	_load_equipment()
+
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null and game_state.has_signal("stats_changed"):
+		game_state.stats_changed.connect(_apply_stats)
+	if game_state != null and game_state.has_signal("equipment_changed"):
+		game_state.equipment_changed.connect(_load_equipment)
 
 
 func _physics_process(delta: float) -> void:
@@ -175,6 +174,8 @@ func _read_buffered_input() -> void:
 		_action_buffer.press(&"parry", action_buffer_time)
 	if Input.is_action_just_pressed("interact"):
 		_try_interact()
+	if Input.is_action_just_pressed("use_item"):
+		_use_consumable()
 
 	var move_axis := Input.get_axis("move_left", "move_right")
 	if absf(move_axis) > 0.1 and state not in [State.ATTACK, State.BLOCK, State.PARRY, State.HURT, State.DEAD]:
@@ -238,10 +239,20 @@ func _state_land(_delta: float) -> void:
 
 
 func _state_dodge(delta: float) -> void:
+	var load_ratio := _equip_load_ratio()
+	var speed_factor := 1.0
+	var iframe_factor := 1.0
+	if load_ratio > 1.0:
+		speed_factor = 0.72
+		iframe_factor = 0.85
+	elif load_ratio > 0.7:
+		speed_factor = 0.86
+		iframe_factor = 0.92
+
 	var t := clampf(state_time / dodge_duration, 0.0, 1.0)
-	velocity.x = facing * dodge_speed * (1.0 - t * 0.65)
+	velocity.x = facing * dodge_speed * speed_factor * (1.0 - t * 0.65)
 	velocity.y = 0.0 if is_on_floor() else velocity.y + gravity * delta
-	_invulnerable = state_time >= dodge_iframes_start and state_time <= dodge_iframes_end
+	_invulnerable = state_time >= dodge_iframes_start and state_time <= dodge_iframes_end * iframe_factor
 
 	if state_time >= dodge_duration:
 		_change_state(State.FALL if not is_on_floor() else State.IDLE)
@@ -482,20 +493,21 @@ func get_interaction_prompt() -> String:
 func equip_weapon(weapon: WeaponData) -> void:
 	if weapon == null:
 		return
+	_weapon_data = weapon
 	if weapon.light_attack != null:
 		light_attack = weapon.light_attack
 	if weapon.heavy_attack != null:
 		heavy_attack = weapon.heavy_attack
-	_weapon_damage_bonus = weapon.damage_bonus
 	_weapon_name = weapon.display_name
+	_apply_stats()
 
 
 func equip_armor(armor: ArmorData) -> void:
 	if armor == null:
 		return
-	_defense = armor.defense
+	_armor_data = armor
 	_armor_name = armor.display_name
-	health.configure(100 + armor.health_bonus)
+	_apply_stats()
 
 
 func heal_full() -> void:
@@ -512,6 +524,31 @@ func get_armor_name() -> String:
 	return _armor_name
 
 
+func get_weapon_id() -> StringName:
+	return _weapon_data.id if _weapon_data != null else &""
+
+
+func get_armor_id() -> StringName:
+	return _armor_data.id if _armor_data != null else &""
+
+
+func get_equipment_weight() -> float:
+	var weight := 0.0
+	if _weapon_data != null:
+		weight += _weapon_data.weight
+	if _armor_data != null:
+		weight += _armor_data.weight
+	return weight
+
+
+func get_max_equip_load() -> float:
+	return _get_stats().max_equip_load()
+
+
+func get_equip_load_ratio() -> float:
+	return _equip_load_ratio()
+
+
 func _load_equipment() -> void:
 	var weapon_id: StringName = &"sword_broken_voice"
 	var armor_id: StringName = &"mantle_veedor"
@@ -520,10 +557,63 @@ func _load_equipment() -> void:
 		weapon_id = game_state.equipped_weapon
 		armor_id = game_state.equipped_armor
 
-	var weapon := WEAPONS.get(weapon_id, WEAPONS[&"sword_broken_voice"]) as WeaponData
-	var armor := ARMORS.get(armor_id, ARMORS[&"mantle_veedor"]) as ArmorData
+	var weapon := ItemLibrary.weapon(weapon_id)
+	if weapon == null:
+		weapon = ItemLibrary.weapon(&"sword_broken_voice")
+	var armor := ItemLibrary.armor(armor_id)
+	if armor == null:
+		armor = ItemLibrary.armor(&"mantle_veedor")
 	equip_weapon(weapon)
 	equip_armor(armor)
+
+
+func _apply_stats() -> void:
+	var stats := _get_stats()
+	var armor_health := _armor_data.health_bonus if _armor_data != null else 0
+	health.configure(stats.max_health() + armor_health)
+	stamina.max_stamina = stats.max_stamina()
+	stamina.reset()
+	_defense = _armor_data.defense if _armor_data != null else 0
+
+	var weapon_level := 0
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null and _weapon_data != null:
+		weapon_level = game_state.weapon_level(_weapon_data.id)
+
+	_weapon_damage_bonus = (
+		(_weapon_data.damage_bonus if _weapon_data != null else 0)
+		+ stats.weapon_attack_bonus(_weapon_data)
+		+ weapon_level * 2
+	)
+
+
+func _get_stats() -> CharacterStats:
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state != null:
+		var stats := game_state.stats as CharacterStats
+		if stats != null:
+			return stats
+	return CharacterStats.new()
+
+
+func _equip_load_ratio() -> float:
+	var stats := _get_stats()
+	var weight := 0.0
+	if _weapon_data != null:
+		weight += _weapon_data.weight
+	if _armor_data != null:
+		weight += _armor_data.weight
+	return weight / maxf(stats.max_equip_load(), 1.0)
+
+
+func _use_consumable() -> void:
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state == null or game_state.item_count(&"name_wax") <= 0:
+		return
+	if health.current_health >= health.max_health:
+		return
+	if game_state.remove_item(&"name_wax", 1):
+		health.heal(35)
 
 
 func _update_visuals(delta: float) -> void:

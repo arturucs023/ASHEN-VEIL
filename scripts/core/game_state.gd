@@ -11,6 +11,9 @@ signal boss_defeated(boss_id: StringName)
 signal shortcut_opened(shortcut_id: StringName)
 signal item_acquired(item_id: StringName)
 signal equipment_changed()
+signal stats_changed()
+signal inventory_changed()
+signal room_visited(room_id: StringName)
 
 const START_CHECKPOINT := &"umbral"
 const START_POSITION := Vector2(72.0, 1024.0)
@@ -33,6 +36,12 @@ var equipped_armor: StringName = &"mantle_veedor"
 var npc_states: Dictionary = {}
 var world_flags: Dictionary = {}
 var playtime: float = 0.0
+
+var stats: CharacterStats = CharacterStats.new()
+var inventory: Dictionary = {"name_wax": 3}
+var weapon_levels: Dictionary = {}
+var visited_rooms: Array[StringName] = []
+var current_room: StringName = &""
 
 var _track_playtime: bool = false
 
@@ -145,6 +154,71 @@ func get_world_flag(flag: StringName, default_value: Variant = null) -> Variant:
 	return world_flags.get(String(flag), default_value)
 
 
+func add_item(item_id: StringName, count: int = 1) -> void:
+	if count <= 0:
+		return
+	var key := String(item_id)
+	inventory[key] = int(inventory.get(key, 0)) + count
+	inventory_changed.emit()
+
+
+func remove_item(item_id: StringName, count: int = 1) -> bool:
+	var key := String(item_id)
+	var current := int(inventory.get(key, 0))
+	if current < count:
+		return false
+	inventory[key] = current - count
+	if int(inventory[key]) <= 0:
+		inventory.erase(key)
+	inventory_changed.emit()
+	return true
+
+
+func item_count(item_id: StringName) -> int:
+	return int(inventory.get(String(item_id), 0))
+
+
+func upgrade_attribute(attribute: StringName) -> bool:
+	var cost := stats.level_cost()
+	if not spend_names(cost):
+		return false
+	if not stats.increase_attribute(attribute):
+		return false
+	stats_changed.emit()
+	return true
+
+
+func upgrade_weapon(weapon_id: StringName) -> bool:
+	if not remove_item(&"name_shard", 1):
+		return false
+	var key := String(weapon_id)
+	weapon_levels[key] = int(weapon_levels.get(key, 0)) + 1
+	equipment_changed.emit()
+	stats_changed.emit()
+	return true
+
+
+func weapon_level(weapon_id: StringName) -> int:
+	return int(weapon_levels.get(String(weapon_id), 0))
+
+
+func set_equipped_weapon(weapon_id: StringName) -> void:
+	equipped_weapon = weapon_id
+	equipment_changed.emit()
+
+
+func set_equipped_armor(armor_id: StringName) -> void:
+	equipped_armor = armor_id
+	equipment_changed.emit()
+
+
+func mark_room_visited(room_id: StringName) -> void:
+	if visited_rooms.has(room_id):
+		return
+	visited_rooms.append(room_id)
+	room_visited.emit(room_id)
+
+
 func reset_new_game() -> void:
 	player_names = 0
 	lost_names = 0
@@ -161,10 +235,16 @@ func reset_new_game() -> void:
 	npc_states.clear()
 	world_flags.clear()
 	playtime = 0.0
+	stats = CharacterStats.new()
+	inventory = {"name_wax": 3}
+	weapon_levels.clear()
+	visited_rooms.clear()
 	names_changed.emit(player_names)
 	lost_names_changed.emit(false, Vector2.ZERO)
 	checkpoint_changed.emit(checkpoint_id, checkpoint_position)
 	equipment_changed.emit()
+	stats_changed.emit()
+	inventory_changed.emit()
 
 
 func to_dict() -> Dictionary:
@@ -184,6 +264,10 @@ func to_dict() -> Dictionary:
 		"npc_states": npc_states.duplicate(true),
 		"world_flags": world_flags.duplicate(true),
 		"playtime": playtime,
+		"stats": stats.to_dict(),
+		"inventory": inventory.duplicate(true),
+		"weapon_levels": weapon_levels.duplicate(true),
+		"visited_rooms": _string_array(visited_rooms),
 	}
 
 
@@ -203,11 +287,18 @@ func from_dict(data: Dictionary) -> void:
 	npc_states = data.get("npc_states", {}) as Dictionary
 	world_flags = data.get("world_flags", {}) as Dictionary
 	playtime = float(data.get("playtime", 0.0))
+	stats = CharacterStats.new()
+	stats.from_dict(data.get("stats", {}) as Dictionary)
+	inventory = data.get("inventory", {}) as Dictionary
+	weapon_levels = data.get("weapon_levels", {}) as Dictionary
+	visited_rooms = _name_array(data.get("visited_rooms", []))
 
 	names_changed.emit(player_names)
 	lost_names_changed.emit(has_lost_names, lost_names_position)
 	checkpoint_changed.emit(checkpoint_id, checkpoint_position)
 	equipment_changed.emit()
+	stats_changed.emit()
+	inventory_changed.emit()
 
 
 func _string_array(values: Array[StringName]) -> Array[String]:
