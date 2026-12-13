@@ -21,6 +21,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Audio procedural sustituido por SFX CC0 de Kenney y música CC0 de 3D Valley/OpenGameArt.
 - Créditos de audio en `assets/audio/CREDITS.md`.
 - Fondos, tiles, niebla y partículas ambientales únicos por región.
+- Midground, props decorativos y frames alternativos de personajes.
+- UI de ajustes compacta separada en Ajustes y Controles, con test de layout.
 - Luz de antorcha en el jugador.
 - Chispas de impacto y números de daño.
 

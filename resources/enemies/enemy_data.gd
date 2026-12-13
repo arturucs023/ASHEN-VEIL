@@ -24,5 +24,6 @@ extends Resource
 @export var stagger_time: float = 0.35
 @export_group("Presentation")
 @export var sprite_texture: Texture2D
+@export var sprite_texture_alt: Texture2D
 @export var sprite_scale: Vector2 = Vector2.ONE
 @export var tint: Color = Color.WHITE

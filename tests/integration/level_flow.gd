@@ -184,14 +184,37 @@ func _test_pause_menu_and_progression() -> void:
 	_check(pause_menu != null, "No se encontró el menú de pausa.")
 	if pause_menu != null:
 		pause_menu._open()
-		for tab in [&"inventory", &"equipment", &"attributes", &"journal", &"map", &"settings", &"system"]:
+		await get_tree().process_frame
+		for tab in [&"inventory", &"equipment", &"attributes", &"journal", &"map", &"settings", &"controls", &"system"]:
 			pause_menu._set_tab(tab)
+			await get_tree().process_frame
+			var scroll := pause_menu._content.get_parent() as ScrollContainer
+			for child in pause_menu._content.get_children():
+				_check_horizontal_bounds(child, scroll.get_global_rect(), String(tab))
+		for button in pause_menu._tab_buttons.values():
+			var tab_button := button as Button
+			var tab_parent := tab_button.get_parent() as Control
+			_check(
+				tab_button.position.x + tab_button.size.x <= tab_parent.size.x + 1.0,
+				"La pestaña %s se sale de la barra." % tab_button.text
+			)
 		pause_menu._close()
 
 	var health_before := _player.health.max_health
 	_game_state.player_names = 1000
 	_check(_game_state.upgrade_attribute(&"vitality"), "No se pudo subir Vitalidad con Nombres.")
 	_check(_player.health.max_health > health_before, "La subida de nivel no se aplicó al jugador.")
+
+
+func _check_horizontal_bounds(node: Node, bounds: Rect2, context: String) -> void:
+	if node is Control:
+		var control := node as Control
+		if control.visible:
+			var rect := control.get_global_rect()
+			_check(rect.position.x >= bounds.position.x - 1.0, "UI fuera por la izquierda en %s: %s" % [context, control.name])
+			_check(rect.end.x <= bounds.end.x + 1.0, "UI fuera por la derecha en %s: %s" % [context, control.name])
+	for child in node.get_children():
+		_check_horizontal_bounds(child, bounds, context)
 
 
 func _test_narrative() -> void:

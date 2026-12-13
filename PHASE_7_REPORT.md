@@ -88,7 +88,11 @@ Se añadió una capa de dirección artística por región:
 - Niebla de color por región.
 - Partículas ambientales propias: ceniza, polvo, esporas, hojas, lluvia, burbujas y motas doradas.
 - Luz de antorcha en el jugador con textura radial pixelada.
-- Tintes y atmósfera diferenciados en las ocho regiones.
+- Tinte y atmósfera diferenciados en las ocho regiones.
+- Capa de midground por región para dar profundidad.
+- Props decorativos por región (velas, estatuas, cadenas, estandartes, cristales, calaveras).
+- Frames alternativos de idle del jugador y de enemigos (peregrino, cuervo).
+- UI de ajustes dividida en Ajustes y Controles, con barras compactas y test de límites horizontales.
 
 Limitación: siguen siendo assets procedurales placeholder. La identidad regional está implementada, pero no es arte final.
 
