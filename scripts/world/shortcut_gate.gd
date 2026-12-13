@@ -26,7 +26,9 @@ func interact(_player: Node) -> void:
 	_open(true)
 
 
-func _open(_with_feedback: bool) -> void:
+func _open(with_feedback: bool) -> void:
+	if with_feedback:
+		GameServices.play_sfx(self, &"gate")
 	barrier.collision_layer = 0
 	barrier.visible = false
 	gate_sprite.visible = false

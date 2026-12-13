@@ -42,6 +42,8 @@ const TEX_DEATH := [
 ]
 const TEX_SLASH_LIGHT := preload("res://assets/art/vfx/slash_light__placeholder.png")
 const TEX_SLASH_HEAVY := preload("res://assets/art/vfx/slash_heavy__placeholder.png")
+const TEX_WEAPON_SWORD := preload("res://assets/art/environment/weapon_sword__placeholder.png")
+const TEX_WEAPON_SPEAR := preload("res://assets/art/environment/weapon_spear__placeholder.png")
 
 @export_group("Movement")
 @export var move_speed: float = 112.0
@@ -71,6 +73,7 @@ const TEX_SLASH_HEAVY := preload("res://assets/art/vfx/slash_heavy__placeholder.
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var weapon_pivot: Node2D = $WeaponPivot
+@onready var weapon_sprite: Sprite2D = $WeaponPivot/WeaponSprite
 @onready var slash_sprite: Sprite2D = $WeaponPivot/SlashSprite
 @onready var hitbox: Hitbox = $Hitbox
 @onready var hitbox_shape: CollisionShape2D = $Hitbox/CollisionShape2D
@@ -102,6 +105,8 @@ var _weapon_name: String = "Voz Quebrada"
 var _armor_name: String = "Manto del Veedor"
 var _weapon_data: WeaponData
 var _armor_data: ArmorData
+var _weapon_texture: Texture2D = TEX_WEAPON_SWORD
+var _anim_time: float = 0.0
 var _footstep_timer: float = 0.0
 var _shake_time: float = 0.0
 var _shake_strength: float = 0.0
@@ -491,6 +496,9 @@ func get_debug_info() -> Dictionary:
 
 
 func _try_interact() -> void:
+	var dialogue := get_tree().get_first_node_in_group("dialogue_ui")
+	if dialogue != null and dialogue.has_method("can_interact") and not dialogue.can_interact():
+		return
 	var target := _get_interactable()
 	if target != null:
 		target.interact(self)
@@ -519,6 +527,7 @@ func equip_weapon(weapon: WeaponData) -> void:
 	if weapon.heavy_attack != null:
 		heavy_attack = weapon.heavy_attack
 	_weapon_name = weapon.display_name
+	_weapon_texture = TEX_WEAPON_SPEAR if weapon.id == &"badajo" else TEX_WEAPON_SWORD
 	_apply_stats()
 
 
@@ -653,10 +662,78 @@ func _shake_camera(strength: float, duration: float) -> void:
 	_shake_time = maxf(_shake_time, duration)
 
 
+func _update_weapon_visual() -> void:
+	if weapon_sprite == null:
+		return
+
+	weapon_sprite.visible = state != State.DODGE and state != State.DEAD
+	weapon_sprite.texture = _weapon_texture
+	weapon_sprite.position = Vector2(2.0, -2.0)
+	if _weapon_texture != null:
+		weapon_sprite.offset = Vector2(_weapon_texture.get_width() * 0.5, 0.0)
+
+	match state:
+		State.ATTACK:
+			if _current_attack == null:
+				weapon_sprite.rotation = 0.85
+				return
+			var frame := maxi(_attack_frame, 0)
+			var phase := _current_attack.phase_at(frame)
+			if phase == &"startup":
+				var t := clampf(float(frame) / maxf(float(_current_attack.startup_frames), 1.0), 0.0, 1.0)
+				weapon_sprite.rotation = lerpf(0.85, -1.25, t)
+			elif phase == &"active":
+				var t := clampf(float(frame - _current_attack.startup_frames) / maxf(float(_current_attack.active_frames), 1.0), 0.0, 1.0)
+				weapon_sprite.rotation = lerpf(-1.25, 0.9, t)
+			else:
+				weapon_sprite.rotation = 0.85
+		State.BLOCK:
+			weapon_sprite.rotation = -0.05
+		State.PARRY:
+			weapon_sprite.rotation = -0.45
+		State.HURT:
+			weapon_sprite.rotation = 1.25
+		_:
+			weapon_sprite.rotation = 0.85
+
+
 func _update_visuals(delta: float) -> void:
+	_anim_time += delta
 	sprite.flip_h = facing < 0
+	sprite.position = Vector2(0.0, -28.0)
+	sprite.rotation = 0.0
 	weapon_pivot.scale.x = facing
 	slash_sprite.visible = false
+	_update_weapon_visual()
+
+	var target_scale := Vector2.ONE
+	match state:
+		State.IDLE:
+			target_scale = Vector2(1.0, 1.0 + sin(_anim_time * 3.0) * 0.015)
+		State.RUN:
+			target_scale = Vector2(1.0, 1.0 + sin(_anim_time * 12.0) * 0.03)
+			sprite.position.y -= absf(sin(_anim_time * 12.0)) * 1.5
+		State.JUMP:
+			target_scale = Vector2(0.94, 1.06)
+		State.FALL:
+			target_scale = Vector2(1.04, 0.96)
+		State.LAND:
+			target_scale = Vector2(1.08, 0.92)
+		State.DODGE:
+			target_scale = Vector2(1.1, 0.9)
+		State.HURT:
+			sprite.rotation = -0.15 * facing
+		State.ATTACK:
+			if _current_attack != null:
+				var phase := _current_attack.phase_at(maxi(_attack_frame, 0))
+				if phase == &"startup":
+					sprite.rotation = -0.05 * facing
+					target_scale = Vector2(0.96, 1.04)
+				elif phase == &"active":
+					sprite.rotation = 0.08 * facing
+					sprite.position.x = facing * 3.0
+					target_scale = Vector2(1.06, 0.94)
+	sprite.scale = sprite.scale.lerp(target_scale, 0.35)
 
 	match state:
 		State.IDLE:

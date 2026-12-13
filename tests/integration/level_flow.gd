@@ -204,6 +204,9 @@ func _test_narrative() -> void:
 		_check(_game_state.quest_stage(&"campana_rota") >= 0, "El NPC no inició su misión.")
 		if dialogue != null:
 			dialogue._close()
+			_check(not dialogue.can_interact(), "El diálogo debe bloquear la interacción inmediata al cerrarse.")
+			await get_tree().create_timer(0.3).timeout
+			_check(dialogue.can_interact(), "El diálogo debe permitir interactuar de nuevo tras el cooldown.")
 
 	var inscription := get_tree().get_first_node_in_group("inscription") as LoreInscription
 	_check(inscription != null, "No se encontró ninguna inscripción.")

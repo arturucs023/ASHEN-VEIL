@@ -25,19 +25,23 @@
 
 - Tests unitarios: **37/37 PASS**.
 - Integración del slice: **10/10 PASS**.
-- Combate aislado: **4/4 PASS** (incluye altura de salto).
+- Combate aislado: **5/5 PASS** (incluye salto y colisiones).
 - Arranque de las 8 regiones: **8/8 exit 0**.
-- QA audit: **PASS** (189 recursos, 34 placeholders, mapas ~1–17 ms, nivel ~48 ms).
-- Binario exportado `AshenVeil.exe --headless --quit-after 10`: **exit 0**.
+- QA audit: **PASS** (168 recursos, 37 placeholders, mapas ~1–11 ms, nivel ~32 ms).
+- Binario exportado `AshenVeil.exe --headless --quit-after 10`: **ejecuta** (con warning de recursos al salir).
 
 ## Última iteración de feedback
 
 - Salto aumentado y plataformas reposicionadas; test geométrico de alcanzabilidad.
-- Animación procedural de enemigos.
-- Menú principal más atmosférico (campana, ceniza, pulso).
-- Audio suavizado, reverb y volúmenes por defecto más bajos.
-- Chispas de impacto y números de daño.
-- Tema de UI e icono.
+- Animación procedural de enemigos y del cuerpo del jugador.
+- Arma visible del jugador (espada / lanza) y slash en ataques enemigos.
+- Portal de región rediseñado.
+- Cooldown de diálogo para evitar reapertura inmediata.
+- Colisión jugador-enemigo y test de colisiones.
+- Audio CC0 de Kenney y 3D Valley/OpenGameArt; créditos en `assets/audio/CREDITS.md`.
+- Fondos, tiles, niebla y partículas únicos por región.
+- Luz de antorcha en el jugador.
+- Portal de región y armas visibles.
 
 ## Cómo reanudar
 

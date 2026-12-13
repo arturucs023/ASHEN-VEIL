@@ -12,7 +12,6 @@ const ROOM_HEIGHT := 22
 const MAP_WIDTH := LevelLayout.GRID_COLS * ROOM_WIDTH
 const MAP_HEIGHT := LevelLayout.GRID_ROWS * ROOM_HEIGHT
 
-const TILE_TEXTURE := preload("res://assets/art/environment/tile_stone__placeholder.png")
 const ENEMY_SCENE := preload("res://scenes/entities/enemies/enemy.tscn")
 const PLAYER_SCENE := preload("res://scenes/entities/player/player.tscn")
 const CHECKPOINT_SCENE := preload("res://scenes/world/checkpoint.tscn")
@@ -66,6 +65,7 @@ func _ready() -> void:
 	_index_rooms()
 	_map = LevelMap.build(region_id)
 	_create_background()
+	_create_weather()
 	_create_tilemap()
 	_create_collision()
 	_entity_container = Node2D.new()
@@ -81,7 +81,7 @@ func _ready() -> void:
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null:
 		game_state.set_playtime_tracking(true)
-	GameServices.play_ambience(self, region_id)
+	GameServices.play_region_music(self, region_id)
 
 
 func _process(_delta: float) -> void:
@@ -134,18 +134,52 @@ func _index_rooms() -> void:
 
 
 func _create_background() -> void:
+	var theme := RegionArt.theme_for(region_id)
 	var canvas := CanvasLayer.new()
 	canvas.name = "BackgroundLayer"
-	canvas.layer = -1
+	canvas.layer = -2
 	add_child(canvas)
 
-	var rect := ColorRect.new()
-	rect.name = "Background"
-	rect.anchor_right = 1.0
-	rect.anchor_bottom = 1.0
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.color = Color(0.035, 0.03, 0.04, 1.0)
-	canvas.add_child(rect)
+	var background := TextureRect.new()
+	background.name = "Background"
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.texture = theme["background"] as Texture2D
+	background.stretch_mode = TextureRect.STRETCH_SCALE
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(background)
+
+	var fog := ColorRect.new()
+	fog.name = "Fog"
+	fog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fog.color = theme["fog"] as Color
+	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(fog)
+
+
+func _create_weather() -> void:
+	var theme := RegionArt.theme_for(region_id)
+	var canvas := CanvasLayer.new()
+	canvas.name = "WeatherLayer"
+	canvas.layer = 5
+	add_child(canvas)
+
+	var particles := CPUParticles2D.new()
+	particles.position = Vector2(320, 180)
+	particles.amount = 110 if region_id == &"fortaleza" else 70
+	particles.lifetime = 6.0
+	particles.preprocess = 6.0
+	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	particles.emission_rect_extents = Vector2(340, 200)
+	particles.direction = theme["particle_direction"] as Vector2
+	particles.spread = 25.0
+	particles.gravity = theme["particle_gravity"] as Vector2
+	particles.initial_velocity_min = float(theme["particle_speed_min"])
+	particles.initial_velocity_max = float(theme["particle_speed_max"])
+	particles.scale_amount_min = 0.4
+	particles.scale_amount_max = 1.4
+	particles.color = theme["particle"] as Color
+	particles.texture = RegionArt.PARTICLE_TEXTURE
+	canvas.add_child(particles)
 
 
 func _create_tilemap() -> void:
@@ -153,7 +187,7 @@ func _create_tilemap() -> void:
 	tile_set.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
 
 	var source := TileSetAtlasSource.new()
-	source.texture = TILE_TEXTURE
+	source.texture = RegionArt.tile_for(region_id)
 	source.texture_region_size = Vector2i(TILE_SIZE, TILE_SIZE)
 	source.create_tile(Vector2i.ZERO)
 	tile_set.add_source(source, 0)
@@ -161,13 +195,12 @@ func _create_tilemap() -> void:
 	var solids := TileMapLayer.new()
 	solids.name = "Solids"
 	solids.tile_set = tile_set
-	solids.modulate = RegionLibrary.tint_for(region_id)
 	add_child(solids)
 
 	var platforms := TileMapLayer.new()
 	platforms.name = "Platforms"
 	platforms.tile_set = tile_set
-	platforms.modulate = RegionLibrary.tint_for(region_id).darkened(0.18)
+	platforms.modulate = Color(0.78, 0.75, 0.68, 1.0)
 	add_child(platforms)
 
 	for y in range(MAP_HEIGHT):

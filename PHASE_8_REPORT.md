@@ -65,16 +65,23 @@
 
 ## 5. Limitaciones
 
-- El audio es procedural y placeholder; no es una banda sonora final.
 - No se ha podido escuchar el audio en un entorno headless: la calidad subjetiva no está verificada.
 - No hay mezcla final, ducking, ni variación adaptativa por fase de jefe.
 - No hay voces.
 - El warning de cierre de recursos sigue presente.
 
+## 5b. Iteración posterior: audio CC0
+
+El audio procedural de esta fase fue sustituido después por assets CC0 reales:
+- SFX de Kenney (RPG Audio e Impact Sounds).
+- Música de 3D Valley / OpenGameArt.
+- Créditos completos en `assets/audio/CREDITS.md`.
+
+También se añadieron reverb en el bus de SFX y volúmenes por defecto más bajos. La mezcla final sigue pendiente de escucha humana.
+
 ## 6. Tareas pendientes
 
 - Escucha y mezcla manual.
-- Música única por jefe y región.
 - Variaciones adaptativas.
 - Audio final y créditos de sonido.
 - Continuar con Fase 9: UI y accesibilidad.

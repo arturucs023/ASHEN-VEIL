@@ -20,6 +20,7 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	continue_button.grab_focus()
 	_start_pulse()
+	GameServices.play_menu_music(self)
 
 
 func _start_pulse() -> void:

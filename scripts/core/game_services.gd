@@ -22,12 +22,20 @@ static func play_sfx(context: Node, sfx_id: StringName, pitch_variation: float =
 		audio.play_sfx(sfx_id, pitch_variation)
 
 
-static func play_ambience(context: Node, region_id: StringName) -> void:
+static func play_region_music(context: Node, region_id: StringName) -> void:
 	if context == null:
 		return
 	var audio := context.get_node_or_null("/root/Audio")
-	if audio != null and audio.has_method("play_ambience"):
-		audio.play_ambience(region_id)
+	if audio != null and audio.has_method("play_region_music"):
+		audio.play_region_music(region_id)
+
+
+static func play_menu_music(context: Node) -> void:
+	if context == null:
+		return
+	var audio := context.get_node_or_null("/root/Audio")
+	if audio != null and audio.has_method("play_menu_music"):
+		audio.play_menu_music()
 
 
 static func play_boss_music(context: Node) -> void:

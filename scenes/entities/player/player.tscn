@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://resources/attacks/attack_light_01.tres" id="2_light"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/core/hurtbox.gd" id="6_hurtbox"]
 [ext_resource type="Script" path="res://scripts/core/health_component.gd" id="7_health"]
 [ext_resource type="Script" path="res://scripts/core/stamina_component.gd" id="8_stamina"]
+[ext_resource type="Texture2D" path="res://assets/art/vfx/light_radial__placeholder.png" id="9_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 40)
@@ -23,7 +24,7 @@ size = Vector2(32, 48)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 script = ExtResource("1_player")
 light_attack = ExtResource("2_light")
 heavy_attack = ExtResource("3_heavy")
@@ -38,6 +39,8 @@ texture = ExtResource("4_idle")
 
 [node name="WeaponPivot" type="Node2D" parent="."]
 position = Vector2(0, -28)
+
+[node name="WeaponSprite" type="Sprite2D" parent="WeaponPivot"]
 
 [node name="SlashSprite" type="Sprite2D" parent="WeaponPivot"]
 visible = false
@@ -87,3 +90,10 @@ regen_delay = 0.55
 position = Vector2(0, -40)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+
+[node name="TorchLight" type="PointLight2D" parent="."]
+position = Vector2(0, -24)
+color = Color(1, 0.85, 0.62, 1)
+energy = 0.55
+texture = ExtResource("9_light")
+scale = Vector2(2.4, 2.4)
