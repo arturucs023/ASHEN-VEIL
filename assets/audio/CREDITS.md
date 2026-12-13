@@ -22,19 +22,21 @@ were made.
 
 ## Music
 
-Downloaded from the CC0 music library at https://3dvalley.com/music, which
-aggregates tracks from OpenGameArt and other CC0 sources.
+### User-provided tracks
 
-| In-game file | Original track | Author | License | Original source |
-|---|---|---|---|---|
-| `music_menu.mp3`, `music_catedral.mp3` | Fantasy Choir 2 | César da Rocha (cesisco) | CC0 1.0 | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces |
-| `music_marchitas.mp3` | Doomed | tricksntraps (Alexander Ehlers) | CC0 1.0 | https://opengameart.org/content/free-music-pack |
-| `music_boss.mp3` | A Light in the Darkness of Destruction | HalcyonicFalconX (Phyrnna) | CC0 1.0 | https://archive.org/details/the-open-bundle |
-| `music_catacumbas.mp3` | Clockwork | JHawk | CC0 1.0 | https://jhawk-studios.itch.io/dungeon-music-pack |
-| `music_reino.mp3` | Ali Khan's Palace | Spring Spring | CC0 1.0 | https://opengameart.org/content/ali-khans-palace |
-| `music_santuario.mp3` | Artifact Room | Fupi | CC0 1.0 | https://opengameart.org/content/artifact-room |
-| `music_fortaleza.mp3` | Battle Theme One Loop | HydroGene | CC0 1.0 | https://hydrogene.itch.io/high-quality-16-bit-music |
-| `music_hub.mp3` | A New Town (RPG Theme) | The Cynic Project | CC0 1.0 | https://opengameart.org/content/a-new-town-rpg-theme |
-| `music_bosque.mp3` | Mess | Gichco (obscure music) | CC0 1.0 | https://opengameart.org/content/sad-orchestral-theme |
+Provided by the project owner. License to be confirmed before public distribution.
+
+| In-game file | Original track | Artist |
+|---|---|---|
+| `music_menu.ogg` | Gaze of the Behemoth, The Fallen One | Treblo |
+| `music_exploration.ogg` | A Mysterious Place | Treblo |
+| `music_boss.ogg` | The Forgotten God, Hoarah Loux Of The Bloody Wolf - The Undying Monarch | Treblo |
+
+The source files were Ogg Opus. They were re-encoded to Ogg Vorbis with FFmpeg so Godot 4.8 can import them. No musical edits were made.
+
+### Previous CC0 music
+
+The earlier CC0 music tracks from 3D Valley/OpenGameArt were removed when the user-provided soundtrack was integrated.
 
 CC0 1.0 legal text: https://creativecommons.org/publicdomain/zero/1.0/
+

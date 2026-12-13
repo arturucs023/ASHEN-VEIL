@@ -15,6 +15,7 @@ This file tracks provisional art assets. A placeholder is never final art.
 | Asset | Type | Used in | Replacement owner | Status |
 |---|---|---|---|---|
 | `veedor_*__placeholder.png` (15 files) | Player sprites | Player visuals | Phase 7 art | Active |
+| `veedor_hero__static.png` | Player sprite | Single frame extracted from user-provided concept sheet | Animation frames pending | Active |
 | `dummy*__placeholder.png` (2 files) | Enemy sprites | Training dummy | Phase 7 art | Active |
 | `peregrino__placeholder.png` | Enemy sprite | Peregrino sin Nombre | Phase 7 art | Active |
 | `cuervo__placeholder.png` | Enemy sprite | Cuervo de Ceniza | Phase 7 art | Active |
@@ -42,3 +43,7 @@ This file tracks provisional art assets. A placeholder is never final art.
 - [ ] Integrated in Godot and reviewed in context.
 - [ ] Matches combat frame data, if used by combat.
 - [ ] Approved by art direction.
+
+## Source notes
+
+- `veedor_hero__static.png` was extracted from `docs/concepts/veedor_design_sheet.png`, provided by the project owner. It is a single static frame; frame-by-frame animation is still pending.

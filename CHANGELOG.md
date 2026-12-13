@@ -23,6 +23,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Fondos, tiles, niebla y partículas ambientales únicos por región.
 - Midground, props decorativos y frames alternativos de personajes.
 - UI de ajustes compacta separada en Ajustes y Controles, con test de layout.
+- Nuevo menú principal cinematográfico con fondo de ruinas, campana dorada, tipografía serif y disposición de la referencia.
+- Sprite del Veedor basado en el diseño proporcionado por el usuario (frame estático).
+- Tres temas musicales proporcionados por el usuario para menú, exploración y jefes; convertidos de Opus a Vorbis para Godot.
 - Luz de antorcha en el jugador.
 - Chispas de impacto y números de daño.
 
