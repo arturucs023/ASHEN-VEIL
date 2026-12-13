@@ -23,19 +23,9 @@ const SFX := {
 	&"gate": preload("res://assets/audio/sfx/sfx_gate.ogg"),
 }
 
-const REGION_MUSIC := {
-	&"hub": preload("res://assets/audio/music/music_hub.mp3"),
-	&"marchitas": preload("res://assets/audio/music/music_marchitas.mp3"),
-	&"catedral": preload("res://assets/audio/music/music_catedral.mp3"),
-	&"catacumbas": preload("res://assets/audio/music/music_catacumbas.mp3"),
-	&"bosque": preload("res://assets/audio/music/music_bosque.mp3"),
-	&"fortaleza": preload("res://assets/audio/music/music_fortaleza.mp3"),
-	&"reino_sumergido": preload("res://assets/audio/music/music_reino.mp3"),
-	&"santuario": preload("res://assets/audio/music/music_santuario.mp3"),
-}
-
-const BOSS_MUSIC := preload("res://assets/audio/music/music_boss.mp3")
-const MENU_MUSIC := preload("res://assets/audio/music/music_menu.mp3")
+const EXPLORATION_MUSIC := preload("res://assets/audio/music/music_exploration.ogg")
+const BOSS_MUSIC := preload("res://assets/audio/music/music_boss.ogg")
+const MENU_MUSIC := preload("res://assets/audio/music/music_menu.ogg")
 const SFX_POOL_SIZE := 10
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
@@ -81,14 +71,11 @@ func play_sfx(sfx_id: StringName, pitch_variation: float = 0.04) -> void:
 	player.play()
 
 
-func play_region_music(region_id: StringName) -> void:
-	if _current_region_music == region_id and _region_player.playing:
+func play_region_music(_region_id: StringName) -> void:
+	if _region_player.playing and _region_player.stream == EXPLORATION_MUSIC:
 		return
-	var stream := REGION_MUSIC.get(region_id, REGION_MUSIC[&"marchitas"]) as AudioStream
-	if stream == null:
-		return
-	_current_region_music = region_id
-	_region_player.stream = stream
+	_current_region_music = &"exploration"
+	_region_player.stream = EXPLORATION_MUSIC
 	_region_player.stream_paused = false
 	_region_player.play()
 

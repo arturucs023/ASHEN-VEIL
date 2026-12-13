@@ -102,6 +102,7 @@ func _initialize() -> void:
 	_region_bg("bg_fortaleza__placeholder.png", _palette("#0c0d10", "#24242a", "#17181d", "#09090c", "#8a5a4a"), "towers")
 	_region_bg("bg_reino__placeholder.png", _palette("#081012", "#1a2e30", "#102022", "#060c0d", "#6aa8a0"), "water")
 	_region_bg("bg_santuario__placeholder.png", _palette("#12100a", "#3a2e18", "#241e14", "#0d0b07", "#e0c070"), "bell")
+	_menu_background("bg_menu__placeholder.png")
 
 	print("Placeholder art generated.")
 	quit(0)
@@ -1117,3 +1118,87 @@ func _mid_bell(image: Image, palette: Dictionary) -> void:
 		_px(image, 320, i * 18, Color(accent.r, accent.g, accent.b, 0.35))
 	for y in range(0, 120):
 		_px(image, 320 + int(sin(y * 0.1) * 3.0), y, color)
+
+
+func _menu_background(filename: String) -> void:
+	var image := Image.create(640, 360, false, Image.FORMAT_RGBA8)
+	var sky_top := Color("#07060a")
+	var horizon := Color("#3a2c1e")
+
+	for y in range(360):
+		var t := clampf(float(y) / 240.0, 0.0, 1.0)
+		var color := sky_top.lerp(horizon, t)
+		for x in range(640):
+			_px(image, x, y, _quantize(color, 8, (x + y) % 2 == 0))
+
+	var far := Color("#17130f")
+	var near := Color("#09080a")
+	var accent := Color("#8a6a3a")
+
+	# Distant mountain line.
+	for x in range(640):
+		var height := 214 + int(sin(x * 0.02) * 8.0 + sin(x * 0.007) * 14.0)
+		_rect(image, x, height, 1, 360 - height, far.darkened(0.25))
+
+	# Warm horizon glow.
+	for y in range(196, 238):
+		var alpha := 0.18 * (1.0 - absf(y - 216.0) / 22.0)
+		for x in range(640):
+			if (x + y) % 2 == 0:
+				_blend(image, x, y, Color("#8a5a2a"), alpha)
+
+	# Central gothic tower.
+	_rect(image, 314, 96, 12, 220, near)
+	_rect(image, 306, 152, 28, 168, near)
+	_rect(image, 296, 214, 48, 108, near)
+	for y in range(52, 97):
+		var t := float(y - 52) / 44.0
+		var half := int(lerpf(1.0, 6.0, t))
+		_hline(image, 320 - half, 320 + half, y, near)
+	for side in [-1, 1]:
+		var base_x: int = 320 + int(side) * 22
+		for y in range(120, 180):
+			var t := float(y - 120) / 59.0
+			var half := int(lerpf(1.0, 4.0, t))
+			_hline(image, base_x - half, base_x + half, y, near)
+	for i in range(6):
+		_px(image, 318, 120 + i * 24, accent.darkened(0.15))
+		_px(image, 321, 132 + i * 24, accent.darkened(0.3))
+
+	# Ruined columns.
+	for i in range(6):
+		var x := 18 + i * 108
+		var height := 58 + (i * 37) % 76
+		_rect(image, x, 266 - height, 11, height, far)
+		_rect(image, x - 4, 266 - height, 19, 6, far)
+		_px(image, x + 2, 266 - height - 3, far)
+		_px(image, x + 7, 266 - height - 5, far)
+
+	# Foreground rubble.
+	for x in range(640):
+		var height := 300 + int(sin(x * 0.05) * 6.0 + sin(x * 0.013) * 12.0)
+		_rect(image, x, height, 1, 360 - height, near)
+
+	# Fog.
+	for y in range(228, 360):
+		var t := float(y - 228) / 131.0
+		for x in range(640):
+			if (x + y) % 3 == 0:
+				_blend(image, x, y, Color("#2a241c"), 0.06 + t * 0.18)
+
+	# Ash / birds.
+	for i in range(46):
+		var x := (i * 73) % 640
+		var y := 84 + (i * 41) % 168
+		_px(image, x, y, Color(0.28, 0.24, 0.19, 0.7))
+
+	# Vignette.
+	for y in range(360):
+		for x in range(640):
+			var dx := absf(x - 320.0) / 320.0
+			var dy := absf(y - 180.0) / 180.0
+			var v := maxf(dx, dy)
+			if v > 0.6:
+				_blend(image, x, y, Color.BLACK, (v - 0.6) / 0.4 * 0.55)
+
+	_save(image, OUT_ENV + filename)

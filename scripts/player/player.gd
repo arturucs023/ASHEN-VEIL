@@ -24,6 +24,7 @@ enum State {
 
 const TEX_IDLE := preload("res://assets/art/characters/player/veedor_idle_01__placeholder.png")
 const TEX_IDLE_ALT := preload("res://assets/art/characters/player/veedor_idle_02__placeholder.png")
+const TEX_HERO := preload("res://assets/art/characters/player/veedor_hero__static.png")
 const TEX_RUN := [
 	preload("res://assets/art/characters/player/veedor_run_01__placeholder.png"),
 	preload("res://assets/art/characters/player/veedor_run_02__placeholder.png"),
@@ -667,7 +668,7 @@ func _update_weapon_visual() -> void:
 	if weapon_sprite == null:
 		return
 
-	weapon_sprite.visible = state != State.DODGE and state != State.DEAD
+	weapon_sprite.visible = false
 	weapon_sprite.texture = _weapon_texture
 	weapon_sprite.position = Vector2(2.0, -2.0)
 	if _weapon_texture != null:
@@ -736,37 +737,25 @@ func _update_visuals(delta: float) -> void:
 					target_scale = Vector2(1.06, 0.94)
 	sprite.scale = sprite.scale.lerp(target_scale, 0.35)
 
+	sprite.texture = TEX_HERO
+	sprite.modulate = Color.WHITE
+
 	match state:
-		State.IDLE:
-			sprite.texture = TEX_IDLE_ALT if int(_anim_time * 2.0) % 2 == 0 else TEX_IDLE
 		State.RUN:
-			_run_anim_time += delta
-			if _run_anim_time >= 0.09:
-				_run_anim_time = 0.0
-				_run_frame = (_run_frame + 1) % TEX_RUN.size()
-			sprite.texture = TEX_RUN[_run_frame]
 			_footstep_timer -= delta
 			if _footstep_timer <= 0.0:
 				_footstep_timer = 0.24
 				GameServices.play_sfx(self, &"footstep", 0.15)
-		State.JUMP:
-			sprite.texture = TEX_JUMP
-		State.FALL:
-			sprite.texture = TEX_FALL
-		State.LAND:
-			sprite.texture = TEX_LAND
-		State.DODGE:
-			sprite.texture = TEX_DODGE
 		State.BLOCK:
-			sprite.texture = TEX_BLOCK
+			sprite.modulate = Color(0.82, 0.88, 1.0, 1.0)
 		State.PARRY:
-			sprite.texture = TEX_PARRY
+			sprite.modulate = Color(1.4, 1.2, 0.7, 1.0)
 		State.HURT:
-			sprite.texture = TEX_HURT
+			sprite.modulate = Color(1.5, 0.7, 0.7, 1.0)
 		State.DEAD:
-			sprite.texture = TEX_DEATH[1] if state_time > 0.25 else TEX_DEATH[0]
+			var alpha := clampf(1.0 - state_time * 0.35, 0.15, 1.0)
+			sprite.modulate = Color(0.7, 0.7, 0.7, alpha)
 		State.ATTACK:
-			sprite.texture = TEX_IDLE
 			if _current_attack != null and _attack_hit_active:
 				slash_sprite.texture = TEX_SLASH_HEAVY if _current_attack.tags.has(&"heavy") else TEX_SLASH_LIGHT
 				slash_sprite.visible = true

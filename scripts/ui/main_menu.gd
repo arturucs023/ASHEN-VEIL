@@ -8,7 +8,7 @@ extends Control
 @onready var quit_button: Button = $Center/VBox/QuitButton
 @onready var settings_overlay: CanvasLayer = $SettingsOverlay
 @onready var title: Label = $Title
-@onready var icon: TextureRect = $Icon
+@onready var icon: TextureRect = $BellIcon
 
 
 func _ready() -> void:
