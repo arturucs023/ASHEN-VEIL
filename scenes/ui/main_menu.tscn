@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_overlay.tscn" id="2_settings"]
+[ext_resource type="Texture2D" path="res://icon.png" id="3_icon"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -29,6 +30,15 @@ theme_override_font_sizes/font_size = 42
 text = "ASHEN VEIL"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="."]
+offset_left = 296.0
+offset_top = 20.0
+offset_right = 344.0
+offset_bottom = 68.0
+texture = ExtResource("3_icon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Subtitle" type="Label" parent="."]
 offset_left = 80.0
@@ -72,7 +82,7 @@ offset_right = 560.0
 offset_bottom = 352.0
 theme_override_colors/font_color = Color(0.35, 0.33, 0.3, 1)
 theme_override_font_sizes/font_size = 9
-text = "Vertical slice · Fase 2"
+text = "ASHEN VEIL · v0.9.0"
 horizontal_alignment = 1
 
 [node name="SettingsOverlay" parent="." instance=ExtResource("2_settings")]

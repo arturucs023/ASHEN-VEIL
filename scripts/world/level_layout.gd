@@ -27,7 +27,7 @@ const REGION_NAMES := {
 
 const ROOMS_HUB := [
 	{
-		"id": &"campanario", "name": "El Campanario Roto", "template": &"entry", "col": 2, "row": 1,
+		"id": &"hub_campanario", "name": "El Campanario Roto", "template": &"entry", "col": 2, "row": 1,
 		"spawns": [
 			{"type": &"checkpoint", "id": &"hub", "cell": [12, 19]},
 			{"type": &"region_door", "target": &"marchitas", "label": "Las Tierras Marchitas", "cell": [4, 19]},

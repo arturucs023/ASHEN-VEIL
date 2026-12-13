@@ -22,6 +22,7 @@ const START_POSITION := Vector2(72.0, 1024.0)
 var player_names: int = 0
 var lost_names: int = 0
 var lost_names_position: Vector2 = Vector2.ZERO
+var lost_names_region: StringName = &""
 var has_lost_names: bool = false
 
 var checkpoint_id: StringName = START_CHECKPOINT
@@ -77,6 +78,7 @@ func spend_names(amount: int) -> bool:
 func drop_names_on_death(position: Vector2) -> void:
 	lost_names = player_names
 	lost_names_position = position
+	lost_names_region = current_region
 	has_lost_names = lost_names > 0
 	player_names = 0
 	names_changed.emit(player_names)
@@ -89,6 +91,7 @@ func recover_lost_names() -> int:
 	var recovered := lost_names
 	player_names += recovered
 	lost_names = 0
+	lost_names_region = &""
 	has_lost_names = false
 	lost_names_changed.emit(false, Vector2.ZERO)
 	names_changed.emit(player_names)
@@ -97,6 +100,7 @@ func recover_lost_names() -> int:
 
 func clear_lost_names() -> void:
 	lost_names = 0
+	lost_names_region = &""
 	has_lost_names = false
 	lost_names_changed.emit(false, Vector2.ZERO)
 
@@ -243,6 +247,7 @@ func reset_new_game() -> void:
 	player_names = 0
 	lost_names = 0
 	lost_names_position = Vector2.ZERO
+	lost_names_region = &""
 	has_lost_names = false
 	checkpoint_id = START_CHECKPOINT
 	checkpoint_position = START_POSITION
@@ -275,6 +280,7 @@ func to_dict() -> Dictionary:
 		"player_names": player_names,
 		"lost_names": lost_names,
 		"lost_names_position": [lost_names_position.x, lost_names_position.y],
+		"lost_names_region": String(lost_names_region),
 		"has_lost_names": has_lost_names,
 		"checkpoint_id": String(checkpoint_id),
 		"checkpoint_position": [checkpoint_position.x, checkpoint_position.y],
@@ -300,6 +306,7 @@ func from_dict(data: Dictionary) -> void:
 	player_names = int(data.get("player_names", 0))
 	lost_names = int(data.get("lost_names", 0))
 	lost_names_position = _vector_from_data(data.get("lost_names_position", [0.0, 0.0]))
+	lost_names_region = StringName(str(data.get("lost_names_region", "")))
 	has_lost_names = bool(data.get("has_lost_names", false))
 	checkpoint_id = StringName(str(data.get("checkpoint_id", START_CHECKPOINT)))
 	checkpoint_position = _vector_from_data(data.get("checkpoint_position", [START_POSITION.x, START_POSITION.y]))

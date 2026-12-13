@@ -64,6 +64,7 @@ func _initialize() -> void:
 	_item_shard("item_shard__placeholder.png")
 	_projectile("projectile_wave__placeholder.png")
 	_tablet("tablet__placeholder.png")
+	_game_icon()
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
 	_slash("slash_heavy__placeholder.png", Color("#e8a35a"), 3, 1.25)
@@ -560,3 +561,25 @@ func _tablet(filename: String) -> void:
 		_px(image, 9 + (i % 2) * 4, 7 + i * 5, rune)
 		_px(image, 10 + (i % 2) * 4, 8 + i * 5, rune)
 	_save(image, OUT_ENV + filename)
+
+
+func _game_icon() -> void:
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	image.fill(Color("#141317"))
+	# Bell silhouette.
+	for y in range(22, 96):
+		var t := float(y - 22) / 73.0
+		var half := int(lerpf(12.0, 38.0, t))
+		_hline(image, 64 - half, 64 + half, y, BELL)
+		_px(image, 64 - half, y, BELL_LIGHT)
+	# Crack.
+	for i in range(24):
+		_px(image, 76 + (i % 3), 38 + i * 2, OUTLINE)
+	# Lip and clapper.
+	_rect(image, 24, 94, 81, 7, Color("#6b502a"))
+	_rect(image, 58, 101, 12, 10, BELL_LIGHT)
+	# Veil shadow.
+	_rect(image, 46, 48, 36, 7, OUTLINE)
+	_px(image, 56, 51, Color("#8a2b2b"))
+	_px(image, 74, 51, Color("#8a2b2b"))
+	_save(image, "res://icon.png")

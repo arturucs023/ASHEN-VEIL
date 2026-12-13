@@ -9,7 +9,7 @@ const REGIONS := {
 	&"hub": {
 		"name": "El Campanario Roto",
 		"scene": "res://scenes/world/regions/region_hub.tscn",
-		"entry_room": &"campanario",
+		"entry_room": &"hub_campanario",
 		"entry_cell": [20, 19],
 	},
 	&"marchitas": {

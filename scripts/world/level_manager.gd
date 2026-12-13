@@ -446,7 +446,7 @@ func _spawn_names_mask(position: Vector2) -> void:
 
 func _restore_lost_names_mask() -> void:
 	var game_state := get_node_or_null("/root/GameState")
-	if game_state != null and game_state.has_lost_names:
+	if game_state != null and game_state.has_lost_names and game_state.lost_names_region == region_id:
 		_spawn_names_mask(game_state.lost_names_position)
 
 

@@ -26,6 +26,7 @@ func test_marchitas_slice_size() -> void:
 
 func test_all_region_graphs_are_valid_and_connected() -> void:
 	var total_rooms := 0
+	var global_ids := {}
 	for region_id in RegionLibrary.all_ids():
 		var rooms := LevelLayout.get_rooms(region_id)
 		var connections := LevelLayout.get_connections(region_id)
@@ -36,6 +37,8 @@ func test_all_region_graphs_are_valid_and_connected() -> void:
 		for room in rooms:
 			var room_id: StringName = room["id"]
 			assert_false(ids.has(room_id), "Id duplicado en %s: %s" % [region_id, room_id])
+			assert_false(global_ids.has(room_id), "Id de sala repetido entre regiones: %s" % room_id)
+			global_ids[room_id] = true
 			ids[room_id] = true
 
 			var col := int(room["col"])

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Modal settings overlay used by the main menu.
 
 @onready var root: Control = $Root
-@onready var close_button: Button = $Panel/Margin/VBox/CloseButton
+@onready var close_button: Button = $Root/Panel/Margin/VBox/CloseButton
 
 
 func _ready() -> void:
