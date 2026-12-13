@@ -16,6 +16,7 @@ This file tracks provisional art assets. A placeholder is never final art.
 |---|---|---|---|---|
 | `veedor_*__placeholder.png` (15 files) | Player sprites | Player visuals | Phase 7 art | Active |
 | `veedor_hero__static.png` | Player sprite | Single frame extracted from user-provided concept sheet | Animation frames pending | Active |
+| `sepulturero_hero__static.png` | Boss sprite | Single frame extracted from user-provided boss art | Animation frames pending | Active |
 | `dummy*__placeholder.png` (2 files) | Enemy sprites | Training dummy | Phase 7 art | Active |
 | `peregrino__placeholder.png` | Enemy sprite | Peregrino sin Nombre | Phase 7 art | Active |
 | `cuervo__placeholder.png` | Enemy sprite | Cuervo de Ceniza | Phase 7 art | Active |

@@ -58,7 +58,7 @@ const DEFS := {
 		"solids": [],
 	},
 	&"boss_arena": {
-		"platforms": [[4, 17, 6, 1], [30, 17, 6, 1]],
+		"platforms": [],
 		"solids": [],
 	},
 }

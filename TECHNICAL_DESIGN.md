@@ -199,6 +199,16 @@ Previstas para el Combat Lab de Fase 1:
 - Dummy configurable (vida, poise, bloqueo, parry).
 - Overlay de rendimiento (FPS, frame time, draw calls, partículas).
 
+### 7.4 Sistema de animación
+
+- `AnimationClip` define frames, fps, loop, prioridad, flag provisional y eventos por frame.
+- `AnimationSet` agrupa clips por personaje.
+- `CharacterAnimator` construye `SpriteFrames`, controla `AnimatedSprite2D` y expone señales de frame, evento, fin y clip faltante.
+- Las animaciones de mayor prioridad (hurt, death) no pueden ser interrumpidas por estados menores.
+- Los clips faltantes se reportan explícitamente; no se rellenan duplicando frames.
+- `Animation Lab` (`scenes/debug/animation_lab.tscn`) permite reproducir, pausar, avanzar frame a frame, cambiar velocidad y visualizar pivote/hitbox.
+- Estado actual: framework verificado; los diseños proporcionados de Veedor y Sepulturero solo tienen un frame estático y requieren sets completos.
+
 ## 8. IA de enemigos
 
 FSM mínima: `Idle`, `Patrol`, `Alert`, `Approach`, `Attack`, `Recover`, `Retreat`, `Stagger`, `Dead`.
