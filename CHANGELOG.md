@@ -8,7 +8,24 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 4: ampliación de IA, variantes de enemigos y jefes múltiples.
+- Fase 5: expansión del mundo a las siete regiones.
+
+## [0.5.0] - 2026-12-13
+
+### Añadido
+
+- Enemigo a distancia Coro Mudo con proyectiles.
+- Sistema de proyectiles con colisión contra mundo y jugador.
+- Tres jefes data-driven: Sepulturero, Abadesa del Velo y Primer Veedor.
+- Soporte de tres ataques y tres fases por jefe.
+- Barra de jefe basada en el jefe vivo más cercano.
+- Mensajes de victoria por jefe.
+
+### Corregido
+
+- Línea de vista de enemigos apuntando al suelo.
+- Configuración de proyectil acoplada al enemigo en lugar del ataque.
+- Ambigüedad del HUD con varios jefes en escena.
 
 ## [0.4.0] - 2026-12-13
 

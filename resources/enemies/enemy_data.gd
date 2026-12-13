@@ -19,6 +19,7 @@ extends Resource
 @export_group("Combat")
 @export var attack_data: AttackData
 @export var second_attack: AttackData
+@export var third_attack: AttackData
 @export var attack_cooldown: float = 1.1
 @export var stagger_time: float = 0.35
 @export_group("Presentation")

@@ -20,7 +20,7 @@
 | **1. Núcleo** | Movimiento y combate base | Player controller, FSM, frame data, Combat Resolver, Combat Lab, tests | Combate de laboratorio jugable y ajustable; tests verdes | **Completada (núcleo automatizado)**; playtest manual pendiente |
 | **2. Vertical slice** | Demostrar el juego completo en miniatura | Segmento de Tierras Marchitas, 2 enemigos, 1 miniboss, checkpoint, guardado, HUD, arte | 20–30 min jugables; 60 FPS; sin bugs críticos | **Completada (automatizada)**; playtest manual y pulido pendientes |
 | **3. Sistemas** | Completar el bucle de RPG | Inventario, equipo, atributos, nivel, muerte/recuperación, mapa, diálogo, NPCs | Bucle completo menú → mundo → muerte → recuperación → guardado | **Completada (automatizada)**; UI final pendiente |
-| **4. Contenido** | Producir el juego | Regiones, enemigos, jefes, armas, items, NPCs, misiones | Contenido completo y conectado | Pendiente |
+| **4. Contenido** | Producir el juego | Regiones, enemigos, jefes, armas, items, NPCs, misiones | Contenido completo y conectado | **En curso**; IA y 3 jefes listos |
 | **5. Audio/UI/Narrativa** | Dar identidad final | Música, SFX, UI definitiva, diálogos, finales | Pase de pulido coherente | Pendiente |
 | **6. QA/Balance** | Estabilizar y balancear | Tests, playtests, rendimiento, accesibilidad, guardado | Release candidate estable | Pendiente |
 | **7. Release** | Publicar | Builds, tienda, material de lanzamiento | Lanzamiento | Pendiente |

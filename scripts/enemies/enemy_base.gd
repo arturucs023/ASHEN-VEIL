@@ -146,7 +146,7 @@ func _state_chase(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 
 	if distance <= data.attack_range and dy < 70.0 and _attack_cooldown <= 0.0:
-		_start_attack(_choose_attack())
+		_start_attack(_choose_attack(distance))
 
 
 func _state_windup(_delta: float) -> void:
@@ -166,11 +166,14 @@ func _state_active(_delta: float) -> void:
 
 	if not _hitbox_active:
 		_hitbox_active = true
-		hitbox.position = Vector2(facing * _current_attack.hitbox_offset.x, _current_attack.hitbox_offset.y)
-		var shape := hitbox_shape.shape as RectangleShape2D
-		if shape != null:
-			shape.size = _current_attack.hitbox_size
-		hitbox.activate(CombatResolver.build_packet(_current_attack, self, facing))
+		if _current_attack.projectile_scene != null:
+			_spawn_projectile()
+		else:
+			hitbox.position = Vector2(facing * _current_attack.hitbox_offset.x, _current_attack.hitbox_offset.y)
+			var shape := hitbox_shape.shape as RectangleShape2D
+			if shape != null:
+				shape.size = _current_attack.hitbox_size
+			hitbox.activate(CombatResolver.build_packet(_current_attack, self, facing))
 
 	if state_time >= float(_current_attack.active_frames) / 60.0:
 		_change_state(State.RECOVER)
@@ -202,11 +205,34 @@ func _start_attack(attack: AttackData) -> void:
 	_change_state(State.WINDUP)
 
 
-func _choose_attack() -> AttackData:
+func _spawn_projectile() -> void:
+	if _current_attack == null or _current_attack.projectile_scene == null:
+		return
+	var projectile := _current_attack.projectile_scene.instantiate() as Projectile
+	if projectile == null:
+		return
+	get_parent().add_child(projectile)
+	projectile.global_position = global_position + Vector2(facing * 22.0, -20.0)
+	projectile.speed = _current_attack.projectile_speed
+	projectile.setup(
+		self,
+		Vector2(facing, 0.0),
+		_current_attack.damage,
+		_current_attack.knockback,
+		_current_attack.hitstop_frames
+	)
+
+
+func _choose_attack(distance: float) -> AttackData:
 	if data == null:
 		return null
-	if _phase >= 2 and data.second_attack != null and randf() < 0.55:
-		return data.second_attack
+	if _phase >= 3 and data.third_attack != null and randf() < 0.6:
+		return data.third_attack
+	if _phase >= 2 and data.second_attack != null:
+		if data.second_attack.projectile_scene != null and distance > 110.0:
+			return data.second_attack
+		if randf() < 0.55:
+			return data.second_attack
 	return data.attack_data
 
 
@@ -227,7 +253,7 @@ func _can_see_player() -> bool:
 		return false
 
 	if sight != null:
-		sight.target_position = sight.to_local(_player.global_position)
+		sight.target_position = sight.to_local(_player.global_position + Vector2(0.0, -20.0))
 		sight.force_raycast_update()
 		if sight.is_colliding():
 			return false
@@ -266,9 +292,15 @@ func _update_sprite() -> void:
 
 
 func _on_health_damaged(_amount: int, remaining: int) -> void:
-	if is_boss and _phase == 1 and remaining <= health.max_health / 2:
+	if not is_boss or data == null:
+		return
+	if _phase == 1 and remaining <= health.max_health / 2:
 		_phase = 2
 		_attack_cooldown = 0.4
+		boss_phase_changed.emit(_phase)
+	elif _phase == 2 and data.third_attack != null and remaining <= health.max_health / 4:
+		_phase = 3
+		_attack_cooldown = 0.25
 		boss_phase_changed.emit(_phase)
 
 

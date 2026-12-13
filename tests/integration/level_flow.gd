@@ -37,7 +37,9 @@ func _run() -> void:
 
 	if _player != null:
 		await _test_entities()
+		await _test_boss_phase()
 		await _test_enemy_ai()
+		await _test_ranged_enemy()
 		await _test_checkpoint_and_save()
 		await _test_pickups()
 		await _test_shortcut()
@@ -65,6 +67,19 @@ func _test_entities() -> void:
 	_check(pickups.size() >= 2, "Se esperaban arma y armadura, hay %d pickups." % pickups.size())
 
 
+func _test_boss_phase() -> void:
+	var boss := get_tree().get_first_node_in_group("boss") as EnemyBase
+	_check(boss != null, "No se encontró ningún jefe.")
+	if boss == null:
+		return
+
+	var packet := DamagePacket.new()
+	packet.damage = int(boss.health.max_health * 0.55)
+	boss.receive_hit(packet)
+	_check(boss._phase >= 2, "El jefe no cambió de fase al bajar del 50% de vida.")
+	boss.reset()
+
+
 func _test_enemy_ai() -> void:
 	var target: EnemyBase
 	for node in get_tree().get_nodes_in_group("enemy"):
@@ -83,6 +98,31 @@ func _test_enemy_ai() -> void:
 
 	_check(target.state != EnemyBase.State.PATROL, "El enemigo no detectó al jugador (estado %d)." % target.state)
 	get_tree().call_group("enemy", "reset")
+
+
+func _test_ranged_enemy() -> void:
+	var coro: EnemyBase
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as EnemyBase
+		if enemy != null and enemy.data != null and enemy.data.id == &"coro_mudo":
+			coro = enemy
+			break
+
+	_check(coro != null, "No se encontró el Coro Mudo.")
+	if coro == null:
+		return
+
+	get_tree().call_group("enemy", "reset")
+	_player.heal_full()
+	_player.global_position = coro.global_position + Vector2(100.0, 0.0)
+	var health_before := _player.health.current_health
+
+	for _i in range(240):
+		await get_tree().physics_frame
+
+	_check(_player.health.current_health < health_before, "El proyectil del Coro Mudo no dañó al jugador.")
+	get_tree().call_group("enemy", "reset")
+	_player.heal_full()
 
 
 func _test_checkpoint_and_save() -> void:
@@ -180,8 +220,8 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("  PASS  level_flow (entities, AI, checkpoint/save, pickups, shortcut, pause/progression, death)")
-		print("Integration tests: 7 passed | 0 failed")
+		print("  PASS  level_flow (entities, boss phase, AI, ranged AI, checkpoint/save, pickups, shortcut, pause/progression, death)")
+		print("Integration tests: 9 passed | 0 failed")
 		get_tree().quit(0)
 	else:
 		print("Integration tests: 0 passed | %d failed" % _failures.size())

@@ -62,6 +62,7 @@ func _initialize() -> void:
 	_names_mask("names_mask__placeholder.png")
 	_item_wax("item_wax__placeholder.png")
 	_item_shard("item_shard__placeholder.png")
+	_projectile("projectile_wave__placeholder.png")
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
 	_slash("slash_heavy__placeholder.png", Color("#e8a35a"), 3, 1.25)
@@ -529,3 +530,16 @@ func _item_shard(filename: String) -> void:
 	_line(image, 8, 1, 6, 14, light)
 	_px(image, 7, 6, Color("#e0ecf8"))
 	_save(image, OUT_ENV + filename)
+
+
+func _projectile(filename: String) -> void:
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var color := Color("#c9b98f")
+	var light := Color("#f1ead9")
+	for i in range(8):
+		_px(image, i, 3, color if i % 2 == 0 else light)
+		_px(image, i, 4, color)
+	_px(image, 3, 2, color)
+	_px(image, 4, 5, color)
+	_save(image, OUT_VFX + filename)

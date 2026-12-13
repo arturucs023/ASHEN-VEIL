@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/attacks/attack_data.gd" id="1_attack"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"choir_wave"
+display_name = "Coro Mudo: onda"
+startup_frames = 28
+active_frames = 4
+recovery_frames = 24
+damage = 9
+poise_damage = 8
+stamina_cost = 14.0
+hitstop_frames = 3
+knockback = Vector2(120, -20)
+hitbox_offset = Vector2(20, -18)
+hitbox_size = Vector2(20, 20)
+projectile_scene = ExtResource("2_projectile")
+projectile_speed = 150.0
+tags = Array[StringName]([&"enemy", &"ranged"])

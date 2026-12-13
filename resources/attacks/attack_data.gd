@@ -19,6 +19,9 @@ extends Resource
 @export_group("Hitbox")
 @export var hitbox_offset: Vector2 = Vector2(22.0, -22.0)
 @export var hitbox_size: Vector2 = Vector2(30.0, 24.0)
+@export_group("Projectile")
+@export var projectile_scene: PackedScene
+@export var projectile_speed: float = 180.0
 @export_group("Combo")
 @export var combo_next: AttackData
 @export_range(0, 120) var combo_window_start: int = 0

@@ -67,8 +67,7 @@ const ROOMS := [
 	{
 		"id": &"coro", "name": "Coro Vacío", "template": &"gallery", "col": 4, "row": 0,
 		"spawns": [
-			{"type": &"enemy", "enemy": &"peregrino", "cell": [12, 19]},
-			{"type": &"enemy", "enemy": &"peregrino", "cell": [28, 19]},
+			{"type": &"boss", "enemy": &"abadesa", "cell": [20, 19]},
 		],
 	},
 	{
@@ -77,11 +76,12 @@ const ROOMS := [
 			{"type": &"enemy", "enemy": &"peregrino", "cell": [20, 19]},
 			{"type": &"enemy", "enemy": &"cuervo", "cell": [10, 12]},
 			{"type": &"enemy", "enemy": &"cuervo", "cell": [30, 12]},
+			{"type": &"enemy", "enemy": &"coro_mudo", "cell": [30, 19]},
 		],
 	},
 	{
 		"id": &"campanario", "name": "Campanario Menor", "template": &"shaft", "col": 2, "row": 0,
-		"spawns": [{"type": &"enemy", "enemy": &"cuervo", "cell": [20, 10]}],
+		"spawns": [{"type": &"boss", "enemy": &"primer_veedor", "cell": [20, 19]}],
 	},
 	{
 		"id": &"balcon", "name": "Balcón de Ceniza", "template": &"balcony", "col": 1, "row": 0,

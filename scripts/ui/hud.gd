@@ -30,6 +30,10 @@ func show_victory(message: String) -> void:
 	victory_label.visible = true
 
 
+func hide_victory() -> void:
+	victory_label.visible = false
+
+
 func _process(_delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player != null:
@@ -52,10 +56,27 @@ func _process(_delta: float) -> void:
 		wax_label.text = "Cera  ×0"
 		level_label.text = "Nv. 1"
 
-	var boss := get_tree().get_first_node_in_group("boss") as EnemyBase
+	var boss := _nearest_boss()
 	if boss != null and boss.state != EnemyBase.State.DEAD:
 		boss_container.visible = true
 		boss_name.text = boss.data.display_name if boss.data != null else "JEFE"
 		boss_bar.set_values(boss.health.current_health, boss.health.max_health)
 	else:
 		boss_container.visible = false
+
+
+func _nearest_boss() -> EnemyBase:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var best: EnemyBase
+	var best_distance := 420.0
+	for node in get_tree().get_nodes_in_group("boss"):
+		var boss := node as EnemyBase
+		if boss == null or boss.state == EnemyBase.State.DEAD:
+			continue
+		var distance := 0.0
+		if player != null:
+			distance = boss.global_position.distance_to(player.global_position)
+		if best == null or distance < best_distance:
+			best = boss
+			best_distance = distance
+	return best

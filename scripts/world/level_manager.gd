@@ -27,6 +27,9 @@ const PAUSE_SCENE := preload("res://scenes/ui/pause_menu.tscn")
 const ENEMY_DATA := {
 	&"peregrino": preload("res://resources/enemies/enemy_peregrino.tres"),
 	&"cuervo": preload("res://resources/enemies/enemy_cuervo.tres"),
+	&"coro_mudo": preload("res://resources/enemies/enemy_coro_mudo.tres"),
+	&"abadesa": preload("res://resources/enemies/boss_abadesa.tres"),
+	&"primer_veedor": preload("res://resources/enemies/boss_primer_veedor.tres"),
 	&"sepulturero": preload("res://resources/enemies/boss_sepulturero.tres"),
 }
 const WEAPONS := {
@@ -377,9 +380,18 @@ func _restore_lost_names_mask() -> void:
 		_spawn_names_mask(game_state.lost_names_position)
 
 
-func _on_boss_died(_boss: EnemyBase) -> void:
-	if _hud != null and _hud.has_method("show_victory"):
-		_hud.show_victory("EL SEPULTURERO HA CAÍDO\n\nVertical slice completada")
+func _on_boss_died(boss: EnemyBase) -> void:
+	var boss_name := boss.data.display_name.to_upper() if boss.data != null else "JEFE"
+	if boss.data != null and boss.data.id == &"sepulturero":
+		if _hud != null and _hud.has_method("show_victory"):
+			_hud.show_victory("EL SEPULTURERO HA CAÍDO\n\nVertical slice completada")
+	else:
+		if _hud != null and _hud.has_method("show_victory"):
+			_hud.show_victory("%s HA CAÍDO" % boss_name)
+			await get_tree().create_timer(3.0).timeout
+			if _hud != null and _hud.has_method("hide_victory"):
+				_hud.hide_victory()
+
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager != null:
 		save_manager.save_game(1)
