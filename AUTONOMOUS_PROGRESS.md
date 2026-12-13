@@ -39,6 +39,9 @@
 - Cooldown de diálogo para evitar reapertura inmediata.
 - Colisión jugador-enemigo y test de colisiones.
 - Audio CC0 de Kenney y 3D Valley/OpenGameArt; créditos en `assets/audio/CREDITS.md`.
+- Fondos, tiles, niebla y partículas únicos por región.
+- Luz de antorcha en el jugador.
+- Portal de región y armas visibles.
 
 ## Cómo reanudar
 

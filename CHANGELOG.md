@@ -20,6 +20,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Colisión jugador-enemigo y test de colisiones con suelo y pared.
 - Audio procedural sustituido por SFX CC0 de Kenney y música CC0 de 3D Valley/OpenGameArt.
 - Créditos de audio en `assets/audio/CREDITS.md`.
+- Fondos, tiles, niebla y partículas ambientales únicos por región.
+- Luz de antorcha en el jugador.
 - Chispas de impacto y números de daño.
 
 ## [0.9.0] - 2026-12-13

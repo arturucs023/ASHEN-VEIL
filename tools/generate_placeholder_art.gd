@@ -68,12 +68,31 @@ func _initialize() -> void:
 	_portal("portal__placeholder.png")
 	_weapon_sword("weapon_sword__placeholder.png")
 	_weapon_spear("weapon_spear__placeholder.png")
+	_light("light_radial__placeholder.png")
 	_game_icon()
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
 	_slash("slash_heavy__placeholder.png", Color("#e8a35a"), 3, 1.25)
 	_tile("tile_stone__placeholder.png", STONE, STONE_LIGHT, STONE_DARK)
 	_tile("tile_stone_dark__placeholder.png", STONE_DARK, STONE, OUTLINE)
+
+	_tile("tile_hub__placeholder.png", Color("#3a3428"), Color("#6a5c3a"), Color("#1f1b16"), 5)
+	_tile("tile_marchitas__placeholder.png", Color("#3f3a32"), Color("#5e5546"), Color("#28241f"), 0)
+	_tile("tile_catedral__placeholder.png", Color("#353040"), Color("#58506a"), Color("#201d28"), 0)
+	_tile("tile_catacumbas__placeholder.png", Color("#3a3d32"), Color("#5d604c"), Color("#22241d"), 1)
+	_tile("tile_bosque__placeholder.png", Color("#30382c"), Color("#4e5a40"), Color("#1c221a"), 2)
+	_tile("tile_fortaleza__placeholder.png", Color("#3a3532"), Color("#5c5550"), Color("#211f1d"), 3)
+	_tile("tile_reino__placeholder.png", Color("#263838"), Color("#3f5a58"), Color("#142020"), 4)
+	_tile("tile_santuario__placeholder.png", Color("#3a3528"), Color("#6a5c3a"), Color("#1f1b16"), 5)
+
+	_region_bg("bg_hub__placeholder.png", _palette("#0d0b12", "#2a2118", "#1a1620", "#0b0910", "#d8b36a"), "bell")
+	_region_bg("bg_marchitas__placeholder.png", _palette("#1a1512", "#3a2a20", "#2a201a", "#120e0c", "#8a4b32"), "arches")
+	_region_bg("bg_catedral__placeholder.png", _palette("#100e1a", "#2a2438", "#1c1828", "#0c0a12", "#8a6ab0"), "arches")
+	_region_bg("bg_catacumbas__placeholder.png", _palette("#0d0f0c", "#23281e", "#161a14", "#090b08", "#6a7a55"), "skulls")
+	_region_bg("bg_bosque__placeholder.png", _palette("#0f120d", "#2a2418", "#1a2016", "#0b0d09", "#7a8a55"), "trees")
+	_region_bg("bg_fortaleza__placeholder.png", _palette("#0c0d10", "#24242a", "#17181d", "#09090c", "#8a5a4a"), "towers")
+	_region_bg("bg_reino__placeholder.png", _palette("#081012", "#1a2e30", "#102022", "#060c0d", "#6aa8a0"), "water")
+	_region_bg("bg_santuario__placeholder.png", _palette("#12100a", "#3a2e18", "#241e14", "#0d0b07", "#e0c070"), "bell")
 
 	print("Placeholder art generated.")
 	quit(0)
@@ -284,7 +303,7 @@ func _slash(filename: String, color: Color, thickness: int, radius_scale: float)
 	_save(image, OUT_VFX + filename)
 
 
-func _tile(filename: String, base: Color, light: Color, dark: Color) -> void:
+func _tile(filename: String, base: Color, light: Color, dark: Color, pattern: int = 0) -> void:
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	image.fill(base)
 	for x in range(16):
@@ -293,9 +312,37 @@ func _tile(filename: String, base: Color, light: Color, dark: Color) -> void:
 	for y in range(16):
 		_px(image, 0, y, light)
 		_px(image, 15, y, dark)
-	for i in range(4):
-		_px(image, 3 + i * 3, 4 + (i % 3) * 3, dark)
-		_px(image, 5 + i * 2, 9 - (i % 2) * 2, light)
+
+	match pattern:
+		0:
+			for i in range(4):
+				_px(image, 3 + i * 3, 4 + (i % 3) * 3, dark)
+				_px(image, 5 + i * 2, 9 - (i % 2) * 2, light)
+		1:
+			for i in range(3):
+				var cx := 4 + i * 5
+				_px(image, cx, 5, light)
+				_px(image, cx + 1, 6, light)
+				_px(image, cx - 1, 7, light)
+				_px(image, cx + 2, 7, light)
+				_px(image, cx, 9, dark)
+		2:
+			for i in range(5):
+				_px(image, 3 + i * 2, 4 + i, dark)
+				_px(image, 11 - i, 8 + i, light)
+		3:
+			_hline(image, 2, 13, 5, dark)
+			_hline(image, 2, 13, 11, dark)
+			for i in range(4):
+				_px(image, 3 + i * 3, 8, light)
+		4:
+			for i in range(4):
+				_hline(image, 3, 12, 5 + i * 2, light if i % 2 == 0 else dark)
+		5:
+			_rect(image, 7, 5, 2, 7, light)
+			_rect(image, 4, 7, 8, 2, light)
+			_px(image, 8, 4, dark)
+
 	_save(image, OUT_ENV + filename)
 
 
@@ -567,6 +614,23 @@ func _tablet(filename: String) -> void:
 	_save(image, OUT_ENV + filename)
 
 
+func _light(filename: String) -> void:
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var center := Vector2(64, 64)
+	for y in range(128):
+		for x in range(128):
+			var distance := Vector2(x, y).distance_to(center)
+			if distance >= 64.0:
+				continue
+			var t := 1.0 - distance / 64.0
+			var alpha: float = floorf(t * 4.0) / 4.0 * 0.55
+			if (x + y) % 2 == 0 and t < 0.35:
+				alpha *= 0.6
+			_px(image, x, y, Color(1, 1, 1, alpha))
+	_save(image, OUT_VFX + filename)
+
+
 func _game_icon() -> void:
 	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#141317"))
@@ -671,3 +735,194 @@ func _weapon_spear(filename: String) -> void:
 	# Binding.
 	_rect(image, 38, 1, 3, 4, BELL)
 	_save(image, OUT_ENV + filename)
+
+
+func _palette(top: String, bottom: String, far: String, near: String, accent: String) -> Dictionary:
+	return {
+		"sky_top": Color(top),
+		"sky_bottom": Color(bottom),
+		"far": Color(far),
+		"near": Color(near),
+		"accent": Color(accent),
+	}
+
+
+func _region_bg(filename: String, palette: Dictionary, motif: String) -> void:
+	var image := Image.create(640, 360, false, Image.FORMAT_RGBA8)
+	var top: Color = palette["sky_top"]
+	var bottom: Color = palette["sky_bottom"]
+
+	for y in range(360):
+		var t := float(y) / 359.0
+		var color := top.lerp(bottom, t)
+		for x in range(640):
+			_px(image, x, y, _quantize(color, 6, (x + y) % 2 == 0))
+
+	match motif:
+		"arches":
+			_bg_arches(image, palette)
+		"trees":
+			_bg_trees(image, palette)
+		"skulls":
+			_bg_skulls(image, palette)
+		"towers":
+			_bg_towers(image, palette)
+		"water":
+			_bg_water(image, palette)
+		"bell":
+			_bg_bell(image, palette)
+
+	var fog: Color = (palette["far"] as Color).lerp(palette["near"] as Color, 0.55)
+	for y in range(250, 360):
+		var t := float(y - 250) / 109.0
+		for x in range(640):
+			if (x + y) % 3 == 0:
+				_blend(image, x, y, fog, 0.08 + t * 0.22)
+
+	_save(image, OUT_ENV + filename)
+
+
+func _quantize(color: Color, levels: int, dither: bool) -> Color:
+	var step := 1.0 / float(levels)
+	var offset := step * 0.5 if dither else 0.0
+	return Color(
+		clampf(floor((color.r + offset) / step) * step, 0.0, 1.0),
+		clampf(floor((color.g + offset) / step) * step, 0.0, 1.0),
+		clampf(floor((color.b + offset) / step) * step, 0.0, 1.0),
+		1.0
+	)
+
+
+func _blend(image: Image, x: int, y: int, color: Color, alpha: float) -> void:
+	if x < 0 or y < 0 or x >= image.get_width() or y >= image.get_height():
+		return
+	var base := image.get_pixel(x, y)
+	image.set_pixel(x, y, base.lerp(color, clampf(alpha, 0.0, 1.0)))
+
+
+func _bg_arches(image: Image, palette: Dictionary) -> void:
+	var far: Color = palette["far"]
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+
+	_rect(image, 0, 300, 640, 60, near)
+	for i in range(4):
+		var x := 36 + i * 160
+		_rect(image, x, 118, 28, 242, far)
+		_rect(image, x + 8, 106, 12, 254, far.lightened(0.08))
+		for y in range(70, 108):
+			var t := float(y - 70) / 37.0
+			var half := int(lerpf(34.0, 18.0, t))
+			_hline(image, x + 14 - half, x + 14 + half, y, far)
+		_rect(image, x + 7, 128, 14, 42, accent.darkened(0.72))
+		_px(image, x + 13, 138, accent)
+		_px(image, x + 14, 149, accent.darkened(0.2))
+		_rect(image, x - 6, 352, 44, 8, near)
+
+
+func _bg_trees(image: Image, palette: Dictionary) -> void:
+	var far: Color = palette["far"]
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+
+	_rect(image, 0, 320, 640, 40, near)
+	for i in range(6):
+		var x := 24 + i * 112
+		_rect(image, x, 150, 9, 210, near)
+		_px(image, x + 2, 160, far.lightened(0.1))
+		for j in range(7):
+			var y := 160 + j * 20
+			var direction := -1 if j % 2 == 0 else 1
+			_line(image, x + 4, y, x + 4 + direction * (18 + j * 3), y - 13, far)
+		_rect(image, x - 14, 138, 34, 10, far.darkened(0.2))
+	for i in range(26):
+		var x := (i * 97) % 640
+		var y := 80 + (i * 53) % 220
+		_px(image, x, y, accent.darkened(0.45))
+
+
+func _bg_skulls(image: Image, palette: Dictionary) -> void:
+	var far: Color = palette["far"]
+	var near: Color = palette["near"]
+
+	_rect(image, 0, 330, 640, 30, near)
+	for row in range(6):
+		for col in range(17):
+			var x := 8 + col * 38
+			var y := 160 + row * 28
+			_rect(image, x, y, 10, 8, far)
+			_px(image, x + 2, y + 3, near)
+			_px(image, x + 7, y + 3, near)
+			_px(image, x + 4, y + 6, near)
+			_px(image, x + 5, y + 6, near)
+	for i in range(5):
+		var x := 60 + i * 130
+		_rect(image, x, 110, 12, 250, far.darkened(0.25))
+
+
+func _bg_towers(image: Image, palette: Dictionary) -> void:
+	var far: Color = palette["far"]
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+
+	_rect(image, 0, 280, 640, 80, near)
+	for i in range(4):
+		var x := 30 + i * 170
+		_rect(image, x, 110, 64, 250, far)
+		for battlement in range(4):
+			_rect(image, x + battlement * 17, 98, 10, 14, far)
+		_rect(image, x + 24, 150, 16, 26, accent.darkened(0.75))
+		_px(image, x + 32, 162, accent)
+		_rect(image, x - 8, 352, 80, 8, near)
+	for i in range(60):
+		var x := (i * 71) % 640
+		var y := (i * 43) % 360
+		_px(image, x, y, Color(0.55, 0.62, 0.72, 0.35))
+
+
+func _bg_water(image: Image, palette: Dictionary) -> void:
+	var far: Color = palette["far"]
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+
+	_rect(image, 0, 230, 640, 130, near.darkened(0.15))
+	for i in range(5):
+		var x := 40 + i * 140
+		_rect(image, x, 90, 22, 270, far)
+		_rect(image, x + 7, 78, 8, 282, far.lightened(0.08))
+		_rect(image, x - 10, 348, 42, 12, near)
+	for i in range(40):
+		var x := (i * 73) % 640
+		var y := 150 + (i * 37) % 190
+		_px(image, x, y, accent.darkened(0.3))
+		if i % 3 == 0:
+			_px(image, x + 1, y - 1, accent)
+	for y in range(260, 360):
+		if y % 4 == 0:
+			_hline(image, 0, 639, y, far.darkened(0.1))
+
+
+func _bg_bell(image: Image, palette: Dictionary) -> void:
+	var far: Color = palette["far"]
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+
+	# Broken bell silhouette.
+	for y in range(50, 310):
+		var t := float(y - 50) / 259.0
+		var half := int(lerpf(34.0, 122.0, t))
+		_hline(image, 320 - half, 320 + half, y, far.darkened(0.25))
+	# Crack.
+	for i in range(32):
+		_px(image, 330 + (i % 3) * 2, 62 + i * 7, near)
+	# Arch.
+	for y in range(18, 92):
+		var t := float(y - 18) / 73.0
+		var half := int(lerpf(46.0, 190.0, t))
+		_hline(image, 320 - half, 320 - half + 6, y, near)
+		_hline(image, 320 + half - 6, 320 + half, y, near)
+	# Golden glow.
+	for i in range(14):
+		var angle := lerpf(PI, TAU, float(i) / 13.0)
+		_px(image, 320 + int(cos(angle) * 80.0), 190 + int(sin(angle) * 40.0), accent.darkened(0.2))
+	_rect(image, 0, 344, 640, 16, near)

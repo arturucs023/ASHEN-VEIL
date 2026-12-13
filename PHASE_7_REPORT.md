@@ -79,3 +79,16 @@
 ## 5. Conclusión
 
 La presentación es mejor que en la Fase 2 y el problema de saltos imposibles se corrigió con tests. Sin embargo, **la Fase 7 no puede declararse terminada**: el arte definitivo y las animaciones finales siguen pendientes.
+
+## 6. Segunda iteración: identidad visual por región
+
+Se añadió una capa de dirección artística por región:
+- Tile propio por región con paleta y patrón diferenciados (hueso, raíces, metal, agua, oro).
+- Fondo de 640×360 único por región con siluetas temáticas (campana, arcos, calaveras, árboles, torres, columnas sumergidas).
+- Niebla de color por región.
+- Partículas ambientales propias: ceniza, polvo, esporas, hojas, lluvia, burbujas y motas doradas.
+- Luz de antorcha en el jugador con textura radial pixelada.
+- Tintes y atmósfera diferenciados en las ocho regiones.
+
+Limitación: siguen siendo assets procedurales placeholder. La identidad regional está implementada, pero no es arte final.
+
