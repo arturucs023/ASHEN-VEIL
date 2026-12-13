@@ -1,9 +1,10 @@
 class_name LevelManager
 extends Node2D
 
-## Builds and runs the vertical slice level from the room graph in LevelLayout.
-## The level is a single seamless map: rooms are 40x22 screens connected only
-## where the layout declares a connection.
+## Builds and runs a region from the room graph in LevelLayout.
+## Rooms are 40x22 screens connected only where the layout declares a connection.
+
+@export var region_id: StringName = &"marchitas"
 
 const TILE_SIZE := 16
 const ROOM_WIDTH := 40
@@ -18,6 +19,7 @@ const CHECKPOINT_SCENE := preload("res://scenes/world/checkpoint.tscn")
 const NPC_SCENE := preload("res://scenes/world/npc.tscn")
 const PICKUP_SCENE := preload("res://scenes/world/world_pickup.tscn")
 const GATE_SCENE := preload("res://scenes/world/shortcut_gate.tscn")
+const REGION_DOOR_SCENE := preload("res://scenes/world/region_door.tscn")
 const NAMES_MASK_SCENE := preload("res://scenes/world/names_mask.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/ui/dialogue_ui.tscn")
@@ -31,6 +33,10 @@ const ENEMY_DATA := {
 	&"abadesa": preload("res://resources/enemies/boss_abadesa.tres"),
 	&"primer_veedor": preload("res://resources/enemies/boss_primer_veedor.tres"),
 	&"sepulturero": preload("res://resources/enemies/boss_sepulturero.tres"),
+	&"custodio": preload("res://resources/enemies/boss_custodio.tres"),
+	&"madre_hueca": preload("res://resources/enemies/boss_madre_hueca.tres"),
+	&"alcaide": preload("res://resources/enemies/boss_alcaide.tres"),
+	&"reina": preload("res://resources/enemies/boss_reina.tres"),
 }
 const WEAPONS := {
 	&"badajo": preload("res://resources/weapons/weapon_badajo.tres"),
@@ -54,7 +60,7 @@ var _enemy_counter: int = 0
 
 func _ready() -> void:
 	_index_rooms()
-	_map = LevelMap.build()
+	_map = LevelMap.build(region_id)
 	_create_background()
 	_create_tilemap()
 	_create_collision()
@@ -78,7 +84,7 @@ func _process(_delta: float) -> void:
 
 	var col := int(floor(_player.global_position.x / float(ROOM_WIDTH * TILE_SIZE)))
 	var row := int(floor(_player.global_position.y / float(ROOM_HEIGHT * TILE_SIZE)))
-	var room := LevelLayout.get_room_at(col, row)
+	var room := LevelLayout.get_room_at(region_id, col, row)
 	if not room.is_empty():
 		var room_id: StringName = room["id"]
 		if room_id != _current_room_id:
@@ -97,7 +103,7 @@ func _process(_delta: float) -> void:
 
 
 func _index_rooms() -> void:
-	for room in LevelLayout.ROOMS:
+	for room in LevelLayout.get_rooms(region_id):
 		_rooms_by_id[room["id"]] = room
 
 
@@ -129,12 +135,13 @@ func _create_tilemap() -> void:
 	var solids := TileMapLayer.new()
 	solids.name = "Solids"
 	solids.tile_set = tile_set
+	solids.modulate = RegionLibrary.tint_for(region_id)
 	add_child(solids)
 
 	var platforms := TileMapLayer.new()
 	platforms.name = "Platforms"
 	platforms.tile_set = tile_set
-	platforms.modulate = Color(0.72, 0.68, 0.62, 1.0)
+	platforms.modulate = RegionLibrary.tint_for(region_id).darkened(0.18)
 	add_child(platforms)
 
 	for y in range(MAP_HEIGHT):
@@ -176,19 +183,30 @@ func _create_collision() -> void:
 
 
 func _spawn_player() -> void:
-	var start_room := _rooms_by_id[&"umbral"] as Dictionary
-	var start_cell := Vector2i(4, 19)
-	var start_position := _cell_to_world(start_room, start_cell)
+	var entry := RegionLibrary.entry_for(region_id)
+	var entry_room := _rooms_by_id.get(entry["room"], {}) as Dictionary
+	if entry_room.is_empty():
+		var all_rooms := LevelLayout.get_rooms(region_id)
+		if not all_rooms.is_empty():
+			entry_room = all_rooms[0] as Dictionary
+	var entry_position := _cell_to_world(entry_room, _cell_from_array(entry["cell"]))
+	var start_position := entry_position
 
 	var game_state := get_node_or_null("/root/GameState")
-	var save_manager := get_node_or_null("/root/SaveManager")
 	if game_state != null:
-		if save_manager != null and not save_manager.last_loaded_player.is_empty():
-			var saved_position := _read_position(save_manager.last_loaded_player.get("position"))
-			if saved_position != Vector2.ZERO:
-				start_position = saved_position
+		if game_state.pending_entry == region_id:
+			game_state.set_checkpoint(&"entry", entry_position, entry_room.get("id", &"umbral"))
+			game_state.pending_entry = &""
+			start_position = entry_position
+		elif game_state.current_region == region_id and _rooms_by_id.has(game_state.checkpoint_room):
+			start_position = game_state.checkpoint_position
 		else:
-			game_state.set_checkpoint(&"umbral", start_position, &"umbral")
+			game_state.set_checkpoint(&"entry", entry_position, entry_room.get("id", &"umbral"))
+			start_position = entry_position
+		game_state.current_region = region_id
+
+	if start_position == Vector2.ZERO:
+		start_position = entry_position
 
 	_player = PLAYER_SCENE.instantiate() as Player
 	_player.global_position = start_position
@@ -197,7 +215,7 @@ func _spawn_player() -> void:
 
 
 func _spawn_world_entities() -> void:
-	for room in LevelLayout.ROOMS:
+	for room in LevelLayout.get_rooms(region_id):
 		var origin_room := room as Dictionary
 		for spawn in origin_room.get("spawns", []) as Array:
 			var spawn_data := spawn as Dictionary
@@ -224,6 +242,8 @@ func _spawn_world_entities() -> void:
 					_spawn_item_pickup(spawn_data, position, false)
 				&"shortcut":
 					_spawn_shortcut(spawn_data, position)
+				&"region_door":
+					_spawn_region_door(spawn_data, position)
 
 
 func _spawn_enemy(spawn_data: Dictionary, position: Vector2, is_boss: bool) -> void:
@@ -317,6 +337,14 @@ func _spawn_shortcut(spawn_data: Dictionary, position: Vector2) -> void:
 	gate.shortcut_id = spawn_data.get("id", &"shortcut")
 	gate.global_position = position
 	_entity_container.add_child(gate)
+
+
+func _spawn_region_door(spawn_data: Dictionary, position: Vector2) -> void:
+	var door := REGION_DOOR_SCENE.instantiate() as RegionDoor
+	door.target_region = spawn_data.get("target", &"hub")
+	door.door_label = spawn_data.get("label", RegionLibrary.name_for(door.target_region))
+	door.global_position = position
+	_entity_container.add_child(door)
 
 
 func _create_ui() -> void:

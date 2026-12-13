@@ -298,7 +298,8 @@ func _build_map() -> void:
 	_content.add_child(map)
 	var game_state := get_node_or_null("/root/GameState")
 	var current: StringName = game_state.current_room if game_state != null else &""
-	var room := LevelLayout.get_room(current)
+	var region_id: StringName = game_state.current_region if game_state != null else RegionLibrary.DEFAULT_REGION
+	var room := LevelLayout.get_room(region_id, current)
 	if not room.is_empty():
 		_add_label("Sala actual: %s" % room["name"], 11, Color(0.7, 0.66, 0.58, 1.0))
 

@@ -17,18 +17,21 @@ func _draw() -> void:
 	var game_state := get_node_or_null("/root/GameState")
 	var current: StringName = game_state.current_room if game_state != null else &""
 	var visited: Array = game_state.visited_rooms if game_state != null else []
+	var region_id: StringName = game_state.current_region if game_state != null else RegionLibrary.DEFAULT_REGION
+	var rooms := LevelLayout.get_rooms(region_id)
+	var connections := LevelLayout.get_connections(region_id)
 
 	# Connections first, so room boxes sit on top.
-	for connection in LevelLayout.CONNECTIONS:
-		var room_a := LevelLayout.get_room(connection["a"])
-		var room_b := LevelLayout.get_room(connection["b"])
+	for connection in connections:
+		var room_a := LevelLayout.get_room(region_id, connection["a"])
+		var room_b := LevelLayout.get_room(region_id, connection["b"])
 		if room_a.is_empty() or room_b.is_empty():
 			continue
 		if not _is_revealed(room_a, visited, current) or not _is_revealed(room_b, visited, current):
 			continue
 		draw_line(_room_center(room_a), _room_center(room_b), Color(0.35, 0.33, 0.3, 1.0), 1.0)
 
-	for room in LevelLayout.ROOMS:
+	for room in rooms:
 		if not _is_revealed(room, visited, current):
 			continue
 		var rect := _room_rect(room)

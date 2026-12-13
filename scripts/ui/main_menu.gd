@@ -19,7 +19,9 @@ func _ready() -> void:
 func _on_continue_pressed() -> void:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager != null and save_manager.load_game(1):
-		get_tree().change_scene_to_file("res://scenes/world/level_01.tscn")
+		var game_state := get_node_or_null("/root/GameState")
+		var region_id: StringName = game_state.current_region if game_state != null else RegionLibrary.DEFAULT_REGION
+		get_tree().change_scene_to_file(RegionLibrary.scene_for(region_id))
 
 
 func _on_new_game_pressed() -> void:
@@ -29,7 +31,7 @@ func _on_new_game_pressed() -> void:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager != null:
 		save_manager.delete_save(1)
-	get_tree().change_scene_to_file("res://scenes/world/level_01.tscn")
+	get_tree().change_scene_to_file(RegionLibrary.scene_for(RegionLibrary.DEFAULT_REGION))
 
 
 func _on_quit_pressed() -> void:

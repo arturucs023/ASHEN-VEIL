@@ -12,13 +12,13 @@ const MAP_WIDTH := LevelLayout.GRID_COLS * ROOM_WIDTH
 const MAP_HEIGHT := LevelLayout.GRID_ROWS * ROOM_HEIGHT
 
 
-static func build() -> Array[String]:
+static func build(region_id: StringName = &"marchitas") -> Array[String]:
 	var rows: Array[String] = []
 	for _y in range(MAP_HEIGHT):
 		rows.append("#".repeat(MAP_WIDTH))
 
-	var rooms_by_id := _index_rooms()
-	for room in LevelLayout.ROOMS:
+	var rooms_by_id := _index_rooms(region_id)
+	for room in LevelLayout.get_rooms(region_id):
 		var origin := room_origin(room)
 		var template := RoomLibrary.build(room["template"] as StringName)
 		for y in range(ROOM_HEIGHT):
@@ -26,7 +26,7 @@ static func build() -> Array[String]:
 			for x in range(ROOM_WIDTH):
 				set_cell(rows, origin.x + x, origin.y + y, line[x])
 
-	for connection in LevelLayout.CONNECTIONS:
+	for connection in LevelLayout.get_connections(region_id):
 		carve_connection(rows, connection, rooms_by_id)
 
 	return rows
@@ -78,8 +78,8 @@ static func carve_connection(rows: Array[String], connection: Dictionary, rooms_
 				set_cell(rows, x, y, ".")
 
 
-static func _index_rooms() -> Dictionary:
+static func _index_rooms(region_id: StringName = &"marchitas") -> Dictionary:
 	var rooms_by_id := {}
-	for room in LevelLayout.ROOMS:
+	for room in LevelLayout.get_rooms(region_id):
 		rooms_by_id[room["id"]] = room
 	return rooms_by_id

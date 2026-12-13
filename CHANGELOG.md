@@ -8,7 +8,27 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 5: expansión del mundo a las siete regiones.
+- Fase 6: narrativa, NPCs, misiones y finales.
+
+## [0.6.0] - 2026-12-13
+
+### Añadido
+
+- Mundo multi-región con hub y las siete regiones del GDD.
+- 46 salas distribuidas en 8 regiones.
+- Registro central de regiones, escenas y puntos de entrada.
+- Puertas de viaje entre regiones con persistencia.
+- Persistencia de la región actual en el guardado.
+- Cuatro jefes regionales adicionales.
+- Tintes de paleta por región.
+- Mapa y menú de pausa adaptados a la región activa.
+- Tests estructurales de todas las regiones y sus grafos.
+
+### Corregido
+
+- Spawn inválido en la Fortaleza.
+- Acoplamiento del mundo a un único nivel.
+- Carga de la región incorrecta desde el menú Continuar.
 
 ## [0.5.0] - 2026-12-13
 

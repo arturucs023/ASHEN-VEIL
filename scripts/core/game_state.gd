@@ -26,6 +26,8 @@ var has_lost_names: bool = false
 var checkpoint_id: StringName = START_CHECKPOINT
 var checkpoint_position: Vector2 = START_POSITION
 var checkpoint_room: StringName = &"umbral"
+var current_region: StringName = &"marchitas"
+var pending_entry: StringName = &""
 
 var defeated_bosses: Array[StringName] = []
 var opened_shortcuts: Array[StringName] = []
@@ -227,6 +229,8 @@ func reset_new_game() -> void:
 	checkpoint_id = START_CHECKPOINT
 	checkpoint_position = START_POSITION
 	checkpoint_room = &"umbral"
+	current_region = &"marchitas"
+	pending_entry = &""
 	defeated_bosses.clear()
 	opened_shortcuts.clear()
 	acquired_items.clear()
@@ -256,6 +260,7 @@ func to_dict() -> Dictionary:
 		"checkpoint_id": String(checkpoint_id),
 		"checkpoint_position": [checkpoint_position.x, checkpoint_position.y],
 		"checkpoint_room": String(checkpoint_room),
+		"current_region": String(current_region),
 		"defeated_bosses": _string_array(defeated_bosses),
 		"opened_shortcuts": _string_array(opened_shortcuts),
 		"acquired_items": _string_array(acquired_items),
@@ -279,6 +284,7 @@ func from_dict(data: Dictionary) -> void:
 	checkpoint_id = StringName(str(data.get("checkpoint_id", START_CHECKPOINT)))
 	checkpoint_position = _vector_from_data(data.get("checkpoint_position", [START_POSITION.x, START_POSITION.y]))
 	checkpoint_room = StringName(str(data.get("checkpoint_room", "umbral")))
+	current_region = StringName(str(data.get("current_region", "marchitas")))
 	defeated_bosses = _name_array(data.get("defeated_bosses", []))
 	opened_shortcuts = _name_array(data.get("opened_shortcuts", []))
 	acquired_items = _name_array(data.get("acquired_items", []))
