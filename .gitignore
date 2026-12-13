@@ -1,0 +1,32 @@
+# Godot 4
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+*.translation
+
+# Builds and distribution
+build/
+dist/
+bin/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Mono / C#
+.mono/
+data_*/
+mono_crash.*.json
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
