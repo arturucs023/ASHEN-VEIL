@@ -20,6 +20,9 @@ const NPC_SCENE := preload("res://scenes/world/npc.tscn")
 const PICKUP_SCENE := preload("res://scenes/world/world_pickup.tscn")
 const GATE_SCENE := preload("res://scenes/world/shortcut_gate.tscn")
 const REGION_DOOR_SCENE := preload("res://scenes/world/region_door.tscn")
+const INSCRIPTION_SCENE := preload("res://scenes/world/lore_inscription.tscn")
+const ENDING_ALTAR_SCENE := preload("res://scenes/world/ending_altar.tscn")
+const ENDING_UI_SCENE := preload("res://scenes/ui/ending_choice_ui.tscn")
 const NAMES_MASK_SCENE := preload("res://scenes/world/names_mask.tscn")
 const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/ui/dialogue_ui.tscn")
@@ -72,6 +75,7 @@ func _ready() -> void:
 	_create_ui()
 	_configure_camera()
 	_restore_lost_names_mask()
+	_spawn_pending_ending_altar()
 
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null:
@@ -244,6 +248,8 @@ func _spawn_world_entities() -> void:
 					_spawn_shortcut(spawn_data, position)
 				&"region_door":
 					_spawn_region_door(spawn_data, position)
+				&"inscription":
+					_spawn_inscription(spawn_data, position)
 
 
 func _spawn_enemy(spawn_data: Dictionary, position: Vector2, is_boss: bool) -> void:
@@ -279,7 +285,10 @@ func _spawn_checkpoint(spawn_data: Dictionary, position: Vector2, room: Dictiona
 
 func _spawn_npc(spawn_data: Dictionary, position: Vector2) -> void:
 	var npc := NPC_SCENE.instantiate() as NPC
-	npc.npc_id = spawn_data.get("npc", &"npc")
+	var npc_id: StringName = spawn_data.get("npc", &"npc")
+	npc.npc_id = npc_id
+	npc.npc_name = NPCLibrary.display_name(npc_id)
+	npc.sprite_tint = NPCLibrary.tint_for(npc_id)
 	npc.global_position = position
 	_entity_container.add_child(npc)
 
@@ -347,6 +356,13 @@ func _spawn_region_door(spawn_data: Dictionary, position: Vector2) -> void:
 	_entity_container.add_child(door)
 
 
+func _spawn_inscription(spawn_data: Dictionary, position: Vector2) -> void:
+	var inscription := INSCRIPTION_SCENE.instantiate() as LoreInscription
+	inscription.inscription_id = spawn_data.get("inscription", &"capilla_01")
+	inscription.global_position = position
+	_entity_container.add_child(inscription)
+
+
 func _create_ui() -> void:
 	_hud = HUD_SCENE.instantiate() as CanvasLayer
 	add_child(_hud)
@@ -356,6 +372,9 @@ func _create_ui() -> void:
 
 	var pause := PAUSE_SCENE.instantiate()
 	add_child(pause)
+
+	var ending_ui := ENDING_UI_SCENE.instantiate()
+	add_child(ending_ui)
 
 	_death_overlay = DEATH_SCENE.instantiate() as CanvasLayer
 	add_child(_death_overlay)
@@ -413,6 +432,10 @@ func _on_boss_died(boss: EnemyBase) -> void:
 	if boss.data != null and boss.data.id == &"sepulturero":
 		if _hud != null and _hud.has_method("show_victory"):
 			_hud.show_victory("EL SEPULTURERO HA CAÍDO\n\nVertical slice completada")
+	elif boss.data != null and boss.data.id == &"primer_veedor":
+		_spawn_ending_altar(boss.global_position)
+		if _hud != null and _hud.has_method("show_victory"):
+			_hud.show_victory("EL PRIMER VEEDOR HA CAÍDO\n\nLa Campana Hueca aguarda.")
 	else:
 		if _hud != null and _hud.has_method("show_victory"):
 			_hud.show_victory("%s HA CAÍDO" % boss_name)
@@ -423,6 +446,27 @@ func _on_boss_died(boss: EnemyBase) -> void:
 	var save_manager := get_node_or_null("/root/SaveManager")
 	if save_manager != null:
 		save_manager.save_game(1)
+
+
+func _spawn_ending_altar(position: Vector2) -> void:
+	if get_tree().get_first_node_in_group("ending_altar") != null:
+		return
+	var altar := ENDING_ALTAR_SCENE.instantiate() as EndingAltar
+	altar.global_position = position
+	_entity_container.add_child(altar)
+
+
+func _spawn_pending_ending_altar() -> void:
+	if region_id != &"santuario":
+		return
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state == null or not game_state.is_boss_defeated(&"primer_veedor"):
+		return
+	if str(game_state.get_world_flag(&"ending", "")) != "":
+		return
+	var room := _rooms_by_id.get(&"santuario_interior", {}) as Dictionary
+	if not room.is_empty():
+		_spawn_ending_altar(_cell_to_world(room, Vector2i(20, 19)))
 
 
 func _room_origin(room: Dictionary) -> Vector2i:

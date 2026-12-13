@@ -22,7 +22,7 @@
 | **3. Sistemas RPG** | Completar el bucle de RPG | Inventario, equipo, atributos, nivel, muerte/recuperación, mapa, diálogo, NPCs | Bucle completo menú → mundo → muerte → recuperación → guardado | **Completada (automatizada)**; UI final pendiente |
 | **4. IA y jefes** | Enemigos variados y jefes reutilizables | FSM, enemigo a distancia, 7 jefes, fases | Enemigos y jefes funcionales | **Completada (automatizada)**; tuning y mecánicas únicas pendientes |
 | **5. Mundo y exploración** | Construir el mundo interconectado | Hub + 7 regiones, 46 salas, puertas, atajos, checkpoints | Mundo navegable y conectado | **Estructura completa**; contenido por región pendiente |
-| **6. Narrativa y contenido** | NPCs, misiones, lore y finales | Diálogos, misiones, flags, finales | Historia con principio y final | **En curso** |
+| **6. Narrativa y contenido** | NPCs, misiones, lore y finales | Diálogos, misiones, flags, finales | Historia con principio y final | **Completada (base)**; contenido ampliable |
 | **7. Arte definitivo** | Sustituir placeholders | Sprites, animaciones, tilesets, UI, retratos | Coherencia visual completa | **Pendiente**; arte placeholder identificado |
 | **8. Audio y presentación** | Identidad sonora y juice | Música, SFX, partículas, cámara | Audio integrado | **Pendiente** |
 | **9. UI y accesibilidad** | Interfaz completa y opciones | Menús, settings, remapeo, subtítulos, accesibilidad | UI completa y usable | **Parcial** (HUD, pausa, inventario, mapa) |

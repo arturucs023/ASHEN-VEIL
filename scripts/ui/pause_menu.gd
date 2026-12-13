@@ -98,6 +98,7 @@ func _build_ui() -> void:
 		{"id": &"inventory", "label": "Inventario"},
 		{"id": &"equipment", "label": "Equipo"},
 		{"id": &"attributes", "label": "Atributos"},
+		{"id": &"journal", "label": "Diario"},
 		{"id": &"map", "label": "Mapa"},
 		{"id": &"system", "label": "Sistema"},
 	]:
@@ -146,6 +147,8 @@ func _refresh() -> void:
 			_build_equipment()
 		&"attributes":
 			_build_attributes()
+		&"journal":
+			_build_journal()
 		&"map":
 			_build_map()
 		&"system":
@@ -290,6 +293,31 @@ func _build_attributes() -> void:
 	], 11, Color(0.65, 0.62, 0.56, 1.0))
 	if player != null:
 		_add_label("Carga actual: %.0f%%" % (player.get_equip_load_ratio() * 100.0), 11, Color(0.65, 0.62, 0.56, 1.0))
+
+
+func _build_journal() -> void:
+	var game_state := get_node_or_null("/root/GameState")
+	if game_state == null:
+		_add_label("GameState no disponible.", 12, Color(0.8, 0.3, 0.3, 1.0))
+		return
+
+	_add_label("Diario de Nombres", 14, Color(0.8, 0.74, 0.62, 1.0))
+	var has_entries := false
+	for quest_id in QuestLibrary.QUESTS.keys():
+		var stage: int = game_state.quest_stage(quest_id)
+		if stage < 0:
+			continue
+		has_entries = true
+		_add_label(QuestLibrary.title(quest_id), 13, Color(0.82, 0.72, 0.45, 1.0))
+		_add_label(QuestLibrary.stage_text(quest_id, stage), 11, Color(0.7, 0.67, 0.6, 1.0))
+		_add_label("")
+
+	if not has_entries:
+		_add_label("No hay encargos activos. Habla con los NPCs.", 11, Color(0.55, 0.52, 0.48, 1.0))
+
+	if game_state.has_lost_names:
+		_add_label("Nombres perdidos: %d" % game_state.lost_names, 11, Color(0.7, 0.3, 0.25, 1.0))
+		_add_label("Recupera la Máscara de Ceniza donde moriste.", 10, Color(0.55, 0.45, 0.4, 1.0))
 
 
 func _build_map() -> void:

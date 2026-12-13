@@ -50,6 +50,7 @@ func test_game_state_round_trip() -> void:
 	state.inventory["name_wax"] = 5
 	state.weapon_levels["badajo"] = 2
 	state.visited_rooms.append(&"capilla")
+	state.set_quest_stage(&"campana_rota", 2)
 
 	var data := state.to_dict()
 	var restored = GameStateScript.new()
@@ -68,6 +69,7 @@ func test_game_state_round_trip() -> void:
 	assert_eq(restored.item_count(&"name_wax"), 5)
 	assert_eq(restored.weapon_level(&"badajo"), 2)
 	assert_true(restored.visited_rooms.has(&"capilla"))
+	assert_eq(restored.quest_stage(&"campana_rota"), 2)
 
 	state.free()
 	restored.free()
@@ -98,4 +100,22 @@ func test_inventory_add_remove() -> void:
 	assert_true(state.remove_item(&"name_shard", 1))
 	assert_eq(state.item_count(&"name_shard"), 1)
 	assert_false(state.remove_item(&"name_shard", 2))
+	state.free()
+
+
+func test_npc_quest_progression() -> void:
+	var state = GameStateScript.new()
+	state.inventory.clear()
+
+	NPCLibrary.talk(&"cartografo", state)
+	assert_eq(state.quest_stage(&"campana_rota"), 0, "El Cartógrafo debe iniciar la misión.")
+
+	state.acquire_item(&"badajo")
+	NPCLibrary.talk(&"cartografo", state)
+	assert_eq(state.quest_stage(&"campana_rota"), 1, "El Badajo debe avanzar la misión.")
+	assert_true(state.item_count(&"name_shard") >= 1, "La misión debe dar un Fragmento de Nombre.")
+
+	state.mark_boss_defeated(&"sepulturero")
+	NPCLibrary.talk(&"cartografo", state)
+	assert_eq(state.quest_stage(&"campana_rota"), 2, "El jefe derrotado debe avanzar la misión.")
 	state.free()

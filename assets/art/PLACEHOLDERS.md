@@ -28,6 +28,7 @@ This file tracks provisional art assets. A placeholder is never final art.
 | `item_wax__placeholder.png` | Item icon | Cera de Nombre | Phase 7 art | Active |
 | `item_shard__placeholder.png` | Item icon | Fragmento de Nombre | Phase 7 art | Active |
 | `projectile_wave__placeholder.png` | VFX | Ataque a distancia | Phase 7 art | Active |
+| `tablet__placeholder.png` | World prop | Inscripción de lore | Phase 7 art | Active |
 | `slash_*__placeholder.png` (2 files) | VFX | Attack feedback | Phase 7 art | Active |
 | `tile_stone*__placeholder.png` (2 files) | Environment | Combat Lab / level | Phase 7 art | Active |
 

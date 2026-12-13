@@ -38,6 +38,7 @@ const ROOMS_HUB := [
 			{"type": &"region_door", "target": &"reino_sumergido", "label": "El Reino Sumergido", "cell": [28, 19]},
 			{"type": &"region_door", "target": &"santuario", "label": "El Santuario Final", "cell": [32, 19]},
 			{"type": &"npc", "npc": &"cartografo", "cell": [36, 19]},
+			{"type": &"npc", "npc": &"herrero", "cell": [34, 19]},
 		],
 	},
 ]
@@ -67,6 +68,7 @@ const ROOMS_MARCHITAS := [
 		"spawns": [
 			{"type": &"checkpoint", "id": &"capilla", "cell": [20, 17]},
 			{"type": &"region_door", "target": &"hub", "label": "El Campanario Roto", "cell": [8, 19]},
+			{"type": &"inscription", "inscription": &"capilla_01", "cell": [30, 19]},
 		],
 	},
 	{
@@ -171,6 +173,8 @@ const ROOMS_CATEDRAL := [
 		"spawns": [
 			{"type": &"region_door", "target": &"hub", "label": "El Campanario Roto", "cell": [4, 19]},
 			{"type": &"checkpoint", "id": &"catedral", "cell": [20, 19]},
+			{"type": &"npc", "npc": &"monja", "cell": [12, 19]},
+			{"type": &"inscription", "inscription": &"catedral_01", "cell": [30, 19]},
 		],
 	},
 	{
@@ -214,6 +218,7 @@ const ROOMS_CATACUMBAS := [
 		"spawns": [
 			{"type": &"region_door", "target": &"hub", "label": "El Campanario Roto", "cell": [4, 19]},
 			{"type": &"checkpoint", "id": &"catacumbas", "cell": [20, 19]},
+			{"type": &"inscription", "inscription": &"catacumbas_01", "cell": [30, 19]},
 		],
 	},
 	{
@@ -390,6 +395,7 @@ const ROOMS_SANTUARIO := [
 		"spawns": [
 			{"type": &"region_door", "target": &"hub", "label": "El Campanario Roto", "cell": [4, 19]},
 			{"type": &"checkpoint", "id": &"santuario", "cell": [20, 19]},
+			{"type": &"inscription", "inscription": &"santuario_01", "cell": [30, 19]},
 		],
 	},
 	{
@@ -401,7 +407,10 @@ const ROOMS_SANTUARIO := [
 	},
 	{
 		"id": &"sala_campana", "name": "Sala de la Campana", "template": &"chapel", "col": 2, "row": 2,
-		"spawns": [{"type": &"consumable", "item": &"name_wax", "cell": [6, 19]}],
+		"spawns": [
+			{"type": &"consumable", "item": &"name_wax", "cell": [6, 19]},
+			{"type": &"npc", "npc": &"eco", "cell": [20, 17]},
+		],
 	},
 	{
 		"id": &"santuario_interior", "name": "Santuario Interior", "template": &"boss_arena", "col": 3, "row": 2,

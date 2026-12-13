@@ -8,7 +8,25 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 6: narrativa, NPCs, misiones y finales.
+- Fase 7: arte definitivo y sustitución de placeholders.
+
+## [0.7.0] - 2026-12-13
+
+### Añadido
+
+- Sistema de misiones con etapas persistidas.
+- Diario de misiones en el menú de pausa.
+- Cuatro NPCs con diálogos y misiones.
+- Tres misiones narrativas.
+- Inscripciones de lore por región.
+- Altar final y elección de dos finales.
+- UI de finales con texto y retorno al menú.
+- Persistencia de misiones y finales.
+
+### Corregido
+
+- Flujo de comprobación de objetos de misión.
+- Apertura del menú de pausa durante un diálogo.
 
 ## [0.6.0] - 2026-12-13
 

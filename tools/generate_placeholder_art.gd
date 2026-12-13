@@ -63,6 +63,7 @@ func _initialize() -> void:
 	_item_wax("item_wax__placeholder.png")
 	_item_shard("item_shard__placeholder.png")
 	_projectile("projectile_wave__placeholder.png")
+	_tablet("tablet__placeholder.png")
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
 	_slash("slash_heavy__placeholder.png", Color("#e8a35a"), 3, 1.25)
@@ -543,3 +544,19 @@ func _projectile(filename: String) -> void:
 	_px(image, 3, 2, color)
 	_px(image, 4, 5, color)
 	_save(image, OUT_VFX + filename)
+
+
+func _tablet(filename: String) -> void:
+	var image := Image.create(24, 32, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var stone := Color("#4a4a4e")
+	var stone_light := Color("#6a6a70")
+	var rune := Color("#b8a77a")
+	_rect(image, 4, 2, 16, 28, stone)
+	_rect(image, 3, 2, 2, 28, stone_light)
+	_rect(image, 5, 1, 14, 2, stone_light)
+	_rect(image, 6, 29, 12, 3, Color("#2f2f33"))
+	for i in range(4):
+		_px(image, 9 + (i % 2) * 4, 7 + i * 5, rune)
+		_px(image, 10 + (i % 2) * 4, 8 + i * 5, rune)
+	_save(image, OUT_ENV + filename)

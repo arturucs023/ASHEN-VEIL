@@ -14,6 +14,7 @@ signal equipment_changed()
 signal stats_changed()
 signal inventory_changed()
 signal room_visited(room_id: StringName)
+signal quests_changed()
 
 const START_CHECKPOINT := &"umbral"
 const START_POSITION := Vector2(72.0, 1024.0)
@@ -44,6 +45,7 @@ var inventory: Dictionary = {"name_wax": 3}
 var weapon_levels: Dictionary = {}
 var visited_rooms: Array[StringName] = []
 var current_room: StringName = &""
+var quest_stages: Dictionary = {}
 
 var _track_playtime: bool = false
 
@@ -221,6 +223,22 @@ func mark_room_visited(room_id: StringName) -> void:
 	room_visited.emit(room_id)
 
 
+func quest_stage(quest_id: StringName) -> int:
+	return int(quest_stages.get(String(quest_id), -1))
+
+
+func start_quest(quest_id: StringName) -> void:
+	if quest_stage(quest_id) >= 0:
+		return
+	quest_stages[String(quest_id)] = 0
+	quests_changed.emit()
+
+
+func set_quest_stage(quest_id: StringName, stage: int) -> void:
+	quest_stages[String(quest_id)] = maxi(stage, 0)
+	quests_changed.emit()
+
+
 func reset_new_game() -> void:
 	player_names = 0
 	lost_names = 0
@@ -243,6 +261,7 @@ func reset_new_game() -> void:
 	inventory = {"name_wax": 3}
 	weapon_levels.clear()
 	visited_rooms.clear()
+	quest_stages.clear()
 	names_changed.emit(player_names)
 	lost_names_changed.emit(false, Vector2.ZERO)
 	checkpoint_changed.emit(checkpoint_id, checkpoint_position)
@@ -273,6 +292,7 @@ func to_dict() -> Dictionary:
 		"inventory": inventory.duplicate(true),
 		"weapon_levels": weapon_levels.duplicate(true),
 		"visited_rooms": _string_array(visited_rooms),
+		"quest_stages": quest_stages.duplicate(true),
 	}
 
 
@@ -298,6 +318,7 @@ func from_dict(data: Dictionary) -> void:
 	inventory = data.get("inventory", {}) as Dictionary
 	weapon_levels = data.get("weapon_levels", {}) as Dictionary
 	visited_rooms = _name_array(data.get("visited_rooms", []))
+	quest_stages = data.get("quest_stages", {}) as Dictionary
 
 	names_changed.emit(player_names)
 	lost_names_changed.emit(has_lost_names, lost_names_position)
