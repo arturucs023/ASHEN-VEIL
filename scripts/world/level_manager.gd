@@ -50,6 +50,7 @@ const ARMORS := {
 var _map: Array[String] = []
 var _rooms_by_id: Dictionary = {}
 var _entity_container: Node2D
+var _decor_container: Node2D
 var _player: Player
 var _hud: CanvasLayer
 var _death_overlay: CanvasLayer
@@ -68,6 +69,10 @@ func _ready() -> void:
 	_create_weather()
 	_create_tilemap()
 	_create_collision()
+	_decor_container = Node2D.new()
+	_decor_container.name = "Decorations"
+	add_child(_decor_container)
+	_spawn_decorations()
 	_entity_container = Node2D.new()
 	_entity_container.name = "Entities"
 	add_child(_entity_container)
@@ -147,6 +152,14 @@ func _create_background() -> void:
 	background.stretch_mode = TextureRect.STRETCH_SCALE
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(background)
+
+	var midground := TextureRect.new()
+	midground.name = "Midground"
+	midground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	midground.texture = RegionArt.midground_for(region_id)
+	midground.stretch_mode = TextureRect.STRETCH_SCALE
+	midground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(midground)
 
 	var fog := ColorRect.new()
 	fog.name = "Fog"
@@ -239,6 +252,42 @@ func _create_collision() -> void:
 			collision.position = Vector2((start + run * 0.5) * TILE_SIZE, (y + 0.5) * TILE_SIZE)
 			collision.one_way_collision = cell == "="
 			body.add_child(collision)
+
+
+func _spawn_decorations() -> void:
+	var props := RegionArt.props_for(region_id)
+	if props.is_empty():
+		return
+
+	var room_index := 0
+	for room in LevelLayout.get_rooms(region_id):
+		var origin := _room_origin(room)
+		var x_positions: Array[int] = [4, 10, 16, 22, 28, 34]
+		for i in range(x_positions.size()):
+			if (room_index + i) % 2 != 0:
+				continue
+			var x: int = x_positions[i]
+			var cell_x := origin.x + x
+			var cell_y := origin.y + 19
+			if cell_x < 0 or cell_x >= LevelMap.MAP_WIDTH or cell_y + 1 >= LevelMap.MAP_HEIGHT:
+				continue
+			if _map[cell_y][cell_x] == "#":
+				continue
+			var below := _map[cell_y + 1][cell_x]
+			if below != "#" and below != "=":
+				continue
+			var texture := props[(room_index + i) % props.size()] as Texture2D
+			if texture == null:
+				continue
+			var prop := Sprite2D.new()
+			prop.texture = texture
+			prop.position = Vector2(
+				(cell_x + 0.5) * TILE_SIZE,
+				(cell_y + 1) * TILE_SIZE - texture.get_height() * 0.5
+			)
+			prop.modulate = Color(1.0, 1.0, 1.0, 0.92)
+			_decor_container.add_child(prop)
+		room_index += 1
 
 
 func _spawn_player() -> void:

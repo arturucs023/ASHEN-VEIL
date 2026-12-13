@@ -20,15 +20,25 @@ var _listening_action: StringName = &""
 var _listen_started_msec: int = 0
 var _binding_labels: Dictionary = {}
 var _remap_buttons: Dictionary = {}
+var section: String = "all"
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	add_theme_constant_override("separation", 6)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clip_contents = true
+	add_theme_constant_override("separation", 4)
 	_build()
 
 
 func _build() -> void:
+	if section == "all" or section == "settings":
+		_build_settings_section()
+	if section == "all" or section == "controls":
+		_build_controls_section()
+
+
+func _build_settings_section() -> void:
 	_add_header("Audio")
 	_add_volume_row("Master", "Master")
 	_add_volume_row("Música", "Music")
@@ -43,6 +53,8 @@ func _build() -> void:
 	_add_toggle("Destellos", "flashes")
 	_add_toggle("Texto grande", "large_text")
 
+
+func _build_controls_section() -> void:
 	_add_header("Controles")
 	for action in REMAPPABLE_ACTIONS:
 		_add_remap_row(action)
@@ -59,15 +71,17 @@ func _add_header(text: String) -> void:
 func _add_volume_row(label_text: String, bus_name: String) -> void:
 	var settings := get_node_or_null("/root/Settings")
 	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var label := Label.new()
 	label.text = label_text
-	label.custom_minimum_size = Vector2(88, 0)
+	label.custom_minimum_size = Vector2(78, 0)
 	row.add_child(label)
 
 	var slider := HSlider.new()
 	slider.min_value = 0
 	slider.max_value = 100
 	slider.step = 1
+	slider.custom_minimum_size = Vector2(120, 0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var current := 0.8
 	if settings != null:
@@ -88,6 +102,7 @@ func _add_toggle(label_text: String, setting: String) -> void:
 	var settings := get_node_or_null("/root/Settings")
 	var check := CheckButton.new()
 	check.text = label_text
+	check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if settings != null:
 		check.button_pressed = bool(settings.get(setting))
 	check.toggled.connect(_on_toggle_changed.bind(setting))
@@ -97,6 +112,7 @@ func _add_toggle(label_text: String, setting: String) -> void:
 func _add_remap_row(action: StringName) -> void:
 	var settings := get_node_or_null("/root/Settings")
 	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var name_label := Label.new()
 	name_label.text = _action_label(action)
@@ -104,12 +120,13 @@ func _add_remap_row(action: StringName) -> void:
 	row.add_child(name_label)
 
 	var binding := Label.new()
-	binding.custom_minimum_size = Vector2(150, 0)
+	binding.custom_minimum_size = Vector2(130, 0)
 	binding.text = settings.binding_text(action) if settings != null else "—"
 	row.add_child(binding)
 
 	var button := Button.new()
 	button.text = "Cambiar"
+	button.custom_minimum_size = Vector2(72, 0)
 	button.pressed.connect(_start_listening.bind(action))
 	row.add_child(button)
 

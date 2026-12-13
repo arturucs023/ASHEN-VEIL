@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_ensure_dir(OUT_ENV)
 
 	_veedor("veedor_idle_01__placeholder.png", 0, 0, 0, 0)
+	_veedor("veedor_idle_02__placeholder.png", 1, 0, 0, 0)
 	for phase in range(4):
 		_veedor("veedor_run_%02d__placeholder.png" % (phase + 1), phase % 2, phase, 0, 0)
 	_veedor("veedor_jump__placeholder.png", -2, 0, 0, 1)
@@ -51,8 +52,10 @@ func _initialize() -> void:
 
 	_dummy("dummy__placeholder.png", false)
 	_dummy("dummy_attack__placeholder.png", true)
-	_peregrino("peregrino__placeholder.png")
-	_cuervo("cuervo__placeholder.png")
+	_peregrino("peregrino__placeholder.png", 0)
+	_peregrino("peregrino_alt__placeholder.png", 1)
+	_cuervo("cuervo__placeholder.png", 0)
+	_cuervo("cuervo_alt__placeholder.png", 1)
 	_sepulturero("sepulturero__placeholder.png")
 	_bell("bell__placeholder.png")
 	_gate("gate__placeholder.png")
@@ -69,6 +72,12 @@ func _initialize() -> void:
 	_weapon_sword("weapon_sword__placeholder.png")
 	_weapon_spear("weapon_spear__placeholder.png")
 	_light("light_radial__placeholder.png")
+	_prop_candle("prop_candle__placeholder.png")
+	_prop_chain("prop_chain__placeholder.png")
+	_prop_statue("prop_statue__placeholder.png")
+	_prop_banner("prop_banner__placeholder.png")
+	_prop_crystal("prop_crystal__placeholder.png")
+	_prop_skulls("prop_skull_pile__placeholder.png")
 	_game_icon()
 
 	_slash("slash_light__placeholder.png", Color("#cfd8e8"), 2, 0.9)
@@ -346,7 +355,7 @@ func _tile(filename: String, base: Color, light: Color, dark: Color, pattern: in
 	_save(image, OUT_ENV + filename)
 
 
-func _peregrino(filename: String) -> void:
+func _peregrino(filename: String, phase: int = 0) -> void:
 	var image := Image.create(32, 56, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	var hood := Color("#5a3c2e")
@@ -354,16 +363,17 @@ func _peregrino(filename: String) -> void:
 	var robe := Color("#3d2f2a")
 	var mask := Color("#b9ae9a")
 	var staff := Color("#4a3524")
+	var bob := phase
 
 	# Hood and face.
-	for y in range(8, 30):
-		var t := float(y - 8) / 21.0
+	for y in range(8 + bob, 30 + bob):
+		var t := float(y - 8 - bob) / 21.0
 		var half := int(lerpf(4.0, 9.0, t))
-		_hline(image, 15 - half, 15 + half, y, hood if y < 24 else robe)
+		_hline(image, 15 - half, 15 + half, y, hood if y < 24 + bob else robe)
 		_px(image, 15 - half, y, hood_light)
-	_rect(image, 12, 16, 7, 6, OUTLINE)
-	_px(image, 13, 18, mask)
-	_px(image, 17, 18, mask)
+	_rect(image, 12, 16 + bob, 7, 6, OUTLINE)
+	_px(image, 13, 18 + bob, mask)
+	_px(image, 17, 18 + bob, mask)
 
 	# Robe.
 	for y in range(26, 56):
@@ -373,17 +383,18 @@ func _peregrino(filename: String) -> void:
 		_px(image, 15 - half, y, hood_light)
 
 	# Staff.
-	_line(image, 26, 6, 26, 55, staff)
-	_px(image, 27, 6, BELL)
-	_px(image, 26, 5, BELL_LIGHT)
+	var staff_x := 26 - phase
+	_line(image, staff_x, 6 + bob, staff_x, 55, staff)
+	_px(image, staff_x + 1, 6 + bob, BELL)
+	_px(image, staff_x, 5 + bob, BELL_LIGHT)
 
 	# Feet.
-	_rect(image, 9, 52, 5, 3, OUTLINE)
-	_rect(image, 17, 52, 5, 3, OUTLINE)
+	_rect(image, 9 + phase, 52, 5, 3, OUTLINE)
+	_rect(image, 17 - phase, 52, 5, 3, OUTLINE)
 	_save(image, OUT_ENEMY + filename)
 
 
-func _cuervo(filename: String) -> void:
+func _cuervo(filename: String, phase: int = 0) -> void:
 	var image := Image.create(32, 24, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	var feather := Color("#1f2026")
@@ -395,18 +406,19 @@ func _cuervo(filename: String) -> void:
 		var half := 7 - absi(y - 13)
 		_hline(image, 16 - half, 16 + half, y, feather)
 	# Head.
-	_rect(image, 21, 7, 6, 6, feather)
-	_rect(image, 26, 9, 4, 2, Color("#6a5a42"))
-	_px(image, 24, 9, eye)
+	_rect(image, 21, 7 + phase, 6, 6, feather)
+	_rect(image, 26, 9 + phase, 4, 2, Color("#6a5a42"))
+	_px(image, 24, 9 + phase, eye)
 	# Wing.
 	for i in range(10):
-		_hline(image, 6 + i, 14 + i / 2, 11 + i / 3, feather_light if i % 2 == 0 else feather)
+		var wing_y := 11 + i / 3 + (phase if i % 2 == 0 else -phase)
+		_hline(image, 6 + i, 14 + i / 2, wing_y, feather_light if i % 2 == 0 else feather)
 	# Tail.
 	_hline(image, 2, 8, 14, feather)
 	_hline(image, 1, 7, 15, feather_light)
 	# Claws.
-	_px(image, 14, 18, BELL)
-	_px(image, 18, 18, BELL)
+	_px(image, 14, 18 + phase, BELL)
+	_px(image, 18, 18 - phase, BELL)
 	_save(image, OUT_ENEMY + filename)
 
 
@@ -631,6 +643,94 @@ func _light(filename: String) -> void:
 	_save(image, OUT_VFX + filename)
 
 
+func _prop_candle(filename: String) -> void:
+	var image := Image.create(16, 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	_rect(image, 5, 12, 6, 10, Color("#4a3524"))
+	_rect(image, 6, 10, 4, 4, Color("#a86a2e"))
+	_rect(image, 7, 8, 2, 3, Color("#e8a35a"))
+	_px(image, 8, 6, Color("#f1d27a"))
+	_px(image, 8, 5, Color("#f7e8a8"))
+	_rect(image, 3, 22, 10, 2, Color("#2a211a"))
+	_save(image, OUT_ENV + filename)
+
+
+func _prop_chain(filename: String) -> void:
+	var image := Image.create(8, 32, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for i in range(8):
+		var y := i * 4
+		_px(image, 3, y, CHAIN)
+		_px(image, 4, y + 1, CHAIN)
+		_px(image, 3, y + 2, OUTLINE)
+		_px(image, 2, y + 1, CHAIN)
+	_save(image, OUT_ENV + filename)
+
+
+func _prop_statue(filename: String) -> void:
+	var image := Image.create(24, 40, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var stone := Color("#4a4a50")
+	var light := Color("#6a6a72")
+	_rect(image, 4, 34, 16, 6, stone)
+	for y in range(8, 34):
+		var t := float(y - 8) / 25.0
+		var half := int(lerpf(4.0, 8.0, t))
+		_hline(image, 12 - half, 12 + half, y, stone)
+		_px(image, 12 - half, y, light)
+	_rect(image, 8, 4, 8, 8, stone)
+	_px(image, 10, 7, OUTLINE)
+	_px(image, 13, 7, OUTLINE)
+	_px(image, 9, 2, light)
+	_save(image, OUT_ENV + filename)
+
+
+func _prop_banner(filename: String) -> void:
+	var image := Image.create(12, 32, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var cloth := Color("#5a2424")
+	var cloth_light := Color("#7a3434")
+	_rect(image, 2, 0, 8, 26, cloth)
+	_rect(image, 3, 0, 2, 26, cloth_light)
+	_px(image, 5, 24, Color(0, 0, 0, 0))
+	_px(image, 7, 25, Color(0, 0, 0, 0))
+	_px(image, 3, 26, Color(0, 0, 0, 0))
+	_rect(image, 0, 0, 12, 2, BELL)
+	_rect(image, 5, 8, 2, 8, BELL)
+	_rect(image, 3, 10, 6, 2, BELL)
+	_save(image, OUT_ENV + filename)
+
+
+func _prop_crystal(filename: String) -> void:
+	var image := Image.create(16, 24, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var crystal := Color("#4a8a84")
+	var light := Color("#8ad0c8")
+	_line(image, 8, 2, 4, 20, crystal)
+	_line(image, 8, 2, 12, 20, crystal)
+	_line(image, 4, 20, 12, 20, crystal)
+	_line(image, 8, 2, 8, 20, light)
+	_px(image, 7, 8, light)
+	_rect(image, 2, 21, 12, 3, Color("#1a2a28"))
+	_save(image, OUT_ENV + filename)
+
+
+func _prop_skulls(filename: String) -> void:
+	var image := Image.create(24, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var bone := Color("#b9ae9a")
+	var dark := Color("#6a6255")
+	for i in range(4):
+		var x := 2 + i * 5
+		var y := 6 + (i % 2) * 4
+		_rect(image, x, y, 5, 4, bone)
+		_px(image, x + 1, y + 1, dark)
+		_px(image, x + 3, y + 1, dark)
+		_px(image, x + 2, y + 3, dark)
+	_rect(image, 0, 13, 24, 3, Color("#2a211a"))
+	_save(image, OUT_ENV + filename)
+
+
 func _game_icon() -> void:
 	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
 	image.fill(Color("#141317"))
@@ -781,6 +881,23 @@ func _region_bg(filename: String, palette: Dictionary, motif: String) -> void:
 
 	_save(image, OUT_ENV + filename)
 
+	var mid := Image.create(640, 360, false, Image.FORMAT_RGBA8)
+	mid.fill(Color(0, 0, 0, 0))
+	match motif:
+		"arches":
+			_mid_arches(mid, palette)
+		"trees":
+			_mid_trees(mid, palette)
+		"skulls":
+			_mid_skulls(mid, palette)
+		"towers":
+			_mid_towers(mid, palette)
+		"water":
+			_mid_water(mid, palette)
+		"bell":
+			_mid_bell(mid, palette)
+	_save(mid, OUT_ENV + filename.replace("__placeholder.png", "_mid__placeholder.png"))
+
 
 func _quantize(color: Color, levels: int, dither: bool) -> Color:
 	var step := 1.0 / float(levels)
@@ -926,3 +1043,77 @@ func _bg_bell(image: Image, palette: Dictionary) -> void:
 		var angle := lerpf(PI, TAU, float(i) / 13.0)
 		_px(image, 320 + int(cos(angle) * 80.0), 190 + int(sin(angle) * 40.0), accent.darkened(0.2))
 	_rect(image, 0, 344, 640, 16, near)
+
+
+func _mid_arches(image: Image, palette: Dictionary) -> void:
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+	var color := Color(near.r, near.g, near.b, 0.82)
+	for side in [0, 1]:
+		var x := 0 if side == 0 else 570
+		_rect(image, x, 40, 70, 320, color)
+		for y in range(20, 60):
+			var t := float(y - 20) / 39.0
+			var half := int(lerpf(30.0, 52.0, t))
+			_hline(image, x + 35 - half, x + 35 + half, y, color)
+	for i in range(5):
+		_px(image, 120 + i * 100, 18 + (i % 3) * 16, Color(accent.r, accent.g, accent.b, 0.35))
+
+
+func _mid_trees(image: Image, palette: Dictionary) -> void:
+	var near: Color = palette["near"]
+	var color := Color(near.r, near.g, near.b, 0.85)
+	_rect(image, 0, 30, 36, 330, color)
+	_rect(image, 604, 50, 36, 310, color)
+	_rect(image, 0, 0, 640, 28, color)
+	for i in range(8):
+		var x := 12 + i * 18
+		_line(image, x, 40, x + (i % 2) * 22 - 11, 90 + i * 4, color)
+	for i in range(6):
+		_line(image, 622 - i * 10, 60, 640 - i * 6, 110 + i * 8, color)
+
+
+func _mid_skulls(image: Image, palette: Dictionary) -> void:
+	var near: Color = palette["near"]
+	var color := Color(near.r, near.g, near.b, 0.82)
+	_rect(image, 0, 80, 44, 280, color)
+	_rect(image, 596, 80, 44, 280, color)
+	for i in range(10):
+		var x := 8 + (i % 2) * 12
+		var y := 120 + i * 24
+		_rect(image, x, y, 10, 8, color.lightened(0.08))
+		_px(image, x + 2, y + 3, Color(0, 0, 0, 0.65))
+		_px(image, x + 7, y + 3, Color(0, 0, 0, 0.65))
+
+
+func _mid_towers(image: Image, palette: Dictionary) -> void:
+	var near: Color = palette["near"]
+	var color := Color(near.r, near.g, near.b, 0.85)
+	_rect(image, 0, 0, 60, 360, color)
+	_rect(image, 580, 0, 60, 360, color)
+	_rect(image, 0, 330, 640, 30, color)
+	for i in range(6):
+		_rect(image, i * 110, 340, 60, 20, color)
+
+
+func _mid_water(image: Image, palette: Dictionary) -> void:
+	var near: Color = palette["near"]
+	var color := Color(near.r, near.g, near.b, 0.72)
+	_rect(image, 0, 300, 640, 60, color)
+	for i in range(6):
+		var x := 20 + i * 110
+		for j in range(8):
+			_px(image, x + (j % 3), 180 + j * 18, color)
+		_line(image, x, 180, x + 14, 300, Color(color.r, color.g, color.b, 0.45))
+
+
+func _mid_bell(image: Image, palette: Dictionary) -> void:
+	var near: Color = palette["near"]
+	var accent: Color = palette["accent"]
+	var color := Color(near.r, near.g, near.b, 0.8)
+	_rect(image, 0, 0, 46, 360, color)
+	_rect(image, 594, 0, 46, 360, color)
+	for i in range(6):
+		_px(image, 320, i * 18, Color(accent.r, accent.g, accent.b, 0.35))
+	for y in range(0, 120):
+		_px(image, 320 + int(sin(y * 0.1) * 3.0), y, color)

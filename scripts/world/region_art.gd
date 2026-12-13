@@ -5,6 +5,57 @@ extends RefCounted
 
 const PARTICLE_TEXTURE := preload("res://assets/art/vfx/particle_spark__placeholder.png")
 
+const MIDGROUNDS := {
+	&"hub": preload("res://assets/art/environment/bg_hub_mid__placeholder.png"),
+	&"marchitas": preload("res://assets/art/environment/bg_marchitas_mid__placeholder.png"),
+	&"catedral": preload("res://assets/art/environment/bg_catedral_mid__placeholder.png"),
+	&"catacumbas": preload("res://assets/art/environment/bg_catacumbas_mid__placeholder.png"),
+	&"bosque": preload("res://assets/art/environment/bg_bosque_mid__placeholder.png"),
+	&"fortaleza": preload("res://assets/art/environment/bg_fortaleza_mid__placeholder.png"),
+	&"reino_sumergido": preload("res://assets/art/environment/bg_reino_mid__placeholder.png"),
+	&"santuario": preload("res://assets/art/environment/bg_santuario_mid__placeholder.png"),
+}
+
+const PROPS := {
+	&"hub": [
+		preload("res://assets/art/environment/prop_candle__placeholder.png"),
+		preload("res://assets/art/environment/prop_statue__placeholder.png"),
+	],
+	&"marchitas": [
+		preload("res://assets/art/environment/prop_candle__placeholder.png"),
+		preload("res://assets/art/environment/prop_statue__placeholder.png"),
+		preload("res://assets/art/environment/prop_skull_pile__placeholder.png"),
+	],
+	&"catedral": [
+		preload("res://assets/art/environment/prop_candle__placeholder.png"),
+		preload("res://assets/art/environment/prop_banner__placeholder.png"),
+		preload("res://assets/art/environment/prop_statue__placeholder.png"),
+	],
+	&"catacumbas": [
+		preload("res://assets/art/environment/prop_skull_pile__placeholder.png"),
+		preload("res://assets/art/environment/prop_candle__placeholder.png"),
+		preload("res://assets/art/environment/prop_chain__placeholder.png"),
+	],
+	&"bosque": [
+		preload("res://assets/art/environment/prop_crystal__placeholder.png"),
+		preload("res://assets/art/environment/prop_candle__placeholder.png"),
+	],
+	&"fortaleza": [
+		preload("res://assets/art/environment/prop_banner__placeholder.png"),
+		preload("res://assets/art/environment/prop_chain__placeholder.png"),
+		preload("res://assets/art/environment/prop_skull_pile__placeholder.png"),
+	],
+	&"reino_sumergido": [
+		preload("res://assets/art/environment/prop_crystal__placeholder.png"),
+		preload("res://assets/art/environment/prop_chain__placeholder.png"),
+	],
+	&"santuario": [
+		preload("res://assets/art/environment/prop_candle__placeholder.png"),
+		preload("res://assets/art/environment/prop_crystal__placeholder.png"),
+		preload("res://assets/art/environment/prop_statue__placeholder.png"),
+	],
+}
+
 const THEMES := {
 	&"hub": {
 		"tile": preload("res://assets/art/environment/tile_hub__placeholder.png"),
@@ -99,3 +150,11 @@ static func tile_for(region_id: StringName) -> Texture2D:
 
 static func background_for(region_id: StringName) -> Texture2D:
 	return theme_for(region_id)["background"] as Texture2D
+
+
+static func midground_for(region_id: StringName) -> Texture2D:
+	return MIDGROUNDS.get(region_id, MIDGROUNDS[&"marchitas"]) as Texture2D
+
+
+static func props_for(region_id: StringName) -> Array:
+	return PROPS.get(region_id, PROPS[&"marchitas"]) as Array

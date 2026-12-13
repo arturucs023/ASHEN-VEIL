@@ -23,6 +23,7 @@ enum State {
 }
 
 const TEX_IDLE := preload("res://assets/art/characters/player/veedor_idle_01__placeholder.png")
+const TEX_IDLE_ALT := preload("res://assets/art/characters/player/veedor_idle_02__placeholder.png")
 const TEX_RUN := [
 	preload("res://assets/art/characters/player/veedor_run_01__placeholder.png"),
 	preload("res://assets/art/characters/player/veedor_run_02__placeholder.png"),
@@ -737,7 +738,7 @@ func _update_visuals(delta: float) -> void:
 
 	match state:
 		State.IDLE:
-			sprite.texture = TEX_IDLE
+			sprite.texture = TEX_IDLE_ALT if int(_anim_time * 2.0) % 2 == 0 else TEX_IDLE
 		State.RUN:
 			_run_anim_time += delta
 			if _run_anim_time >= 0.09:

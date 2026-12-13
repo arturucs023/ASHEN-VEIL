@@ -102,18 +102,24 @@ func _build_ui() -> void:
 		{"id": &"journal", "label": "Diario"},
 		{"id": &"map", "label": "Mapa"},
 		{"id": &"settings", "label": "Ajustes"},
+		{"id": &"controls", "label": "Controles"},
 		{"id": &"system", "label": "Sistema"},
 	]:
 		var button := Button.new()
 		button.text = entry["label"]
-		button.custom_minimum_size = Vector2(104, 24)
+		button.custom_minimum_size = Vector2(0, 24)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 11)
 		button.pressed.connect(_set_tab.bind(entry["id"]))
 		tabs.add_child(button)
 		_tab_buttons[entry["id"]] = button
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.clip_contents = true
 	main.add_child(scroll)
 
 	_content = VBoxContainer.new()
@@ -155,6 +161,8 @@ func _refresh() -> void:
 			_build_map()
 		&"settings":
 			_build_settings()
+		&"controls":
+			_build_controls()
 		&"system":
 			_build_system()
 
@@ -338,6 +346,13 @@ func _build_map() -> void:
 
 func _build_settings() -> void:
 	var panel := SETTINGS_SCENE.instantiate()
+	panel.section = "settings"
+	_content.add_child(panel)
+
+
+func _build_controls() -> void:
+	var panel := SETTINGS_SCENE.instantiate()
+	panel.section = "controls"
 	_content.add_child(panel)
 
 

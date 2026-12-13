@@ -300,6 +300,12 @@ func _flash() -> void:
 
 func _update_sprite() -> void:
 	_visual_time += get_physics_process_delta_time()
+	if data != null:
+		if data.sprite_texture_alt != null and (state == State.PATROL or state == State.CHASE):
+			var frames_per_second := 8.0 if data.is_flying else 5.0
+			sprite.texture = data.sprite_texture_alt if int(_visual_time * frames_per_second) % 2 == 0 else data.sprite_texture
+		else:
+			sprite.texture = data.sprite_texture
 	sprite.flip_h = facing < 0
 	weapon_pivot.scale.x = facing
 	slash_sprite.visible = state == State.ACTIVE
