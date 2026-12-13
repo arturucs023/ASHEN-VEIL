@@ -2,6 +2,11 @@
 
 This file tracks provisional art assets. A placeholder is never final art.
 
+**Important:** since the SVG pipeline was adopted, most `__placeholder.png` files are
+**SVG-authored, palette-snapped, distinct rig poses** — not generic or duplicated
+images. The suffix is kept for filename compatibility with the generators and the QA
+audit. They remain "placeholder" until art direction signs them off.
+
 ## Rules
 
 - Placeholder filenames must end with `__placeholder`.
@@ -9,42 +14,43 @@ This file tracks provisional art assets. A placeholder is never final art.
 - Placeholders must not appear in official screenshots or marketing without a label.
 - Replacing a placeholder requires art-direction review against `ART_DIRECTION.md`.
 - If a placeholder is removed, mark the row as `replaced` instead of deleting it.
+- SVG is the source of truth. Regenerate PNGs with the `tools/generate_svg_*.gd`
+  scripts; never hand-edit the runtime PNGs.
 
 ## Registry
 
-| Asset | Type | Used in | Replacement owner | Status |
+| Asset | Type | Used in | Source | Status |
 |---|---|---|---|---|
-| `veedor_*__placeholder.png` (15 files) | Player sprites | Player visuals | Phase 7 art | Active |
-| `veedor_hero__static.png` | Player sprite | Single frame extracted from user-provided concept sheet | Animation frames pending | Active |
-| `sepulturero_hero__static.png` | Boss sprite | Single frame extracted from user-provided boss art | Animation frames pending | Active |
-| `dummy*__placeholder.png` (2 files) | Enemy sprites | Training dummy | Phase 7 art | Active |
-| `peregrino__placeholder.png` | Enemy sprite | Peregrino sin Nombre | Phase 7 art | Active |
-| `cuervo__placeholder.png` | Enemy sprite | Cuervo de Ceniza | Phase 7 art | Active |
-| `sepulturero__placeholder.png` | Boss sprite | Sepulturero de Nombres | Phase 7 art | Active |
-| `npc_cartografo__placeholder.png` | NPC sprite | Cartógrafo Ciego | Phase 7 art | Active |
-| `bell__placeholder.png` | World prop | Campana de Descanso | Phase 7 art | Active |
-| `gate__placeholder.png` | World prop | Atajo | Phase 7 art | Active |
-| `pickup_weapon__placeholder.png` | Item icon | Pickup de arma | Phase 7 art | Active |
-| `pickup_armor__placeholder.png` | Item icon | Pickup de armadura | Phase 7 art | Active |
-| `names_mask__placeholder.png` | World prop | Máscara de Ceniza | Phase 7 art | Active |
-| `item_wax__placeholder.png` | Item icon | Cera de Nombre | Phase 7 art | Active |
-| `item_shard__placeholder.png` | Item icon | Fragmento de Nombre | Phase 7 art | Active |
-| `projectile_wave__placeholder.png` | VFX | Ataque a distancia | Phase 7 art | Active |
-| `tablet__placeholder.png` | World prop | Inscripción de lore | Phase 7 art | Active |
-| `slash_*__placeholder.png` (2 files) | VFX | Attack feedback | Phase 7 art | Active |
-| `tile_stone*__placeholder.png` (2 files) | Environment | Combat Lab / level | Phase 7 art | Active |
+| `veedor_*__placeholder.png` (25 files) | Player frames | Veedor: idle×2, run×4, jump, fall, land, dodge, block, parry, hurt, light×5, heavy×5, death×2 | `generate_svg_characters.gd` | SVG-generated, pending visual sign-off |
+| `veedor_hero__static.png` | Player sprite | Concept frame kept as reference only | User concept sheet | Reference, not used in gameplay |
+| `sepulturero_*__placeholder.png` (15 files) | Boss frames | Sepulturero: idle×2, walk×4, slam×3, sweep×2, hurt, stagger, phase, death×2 | `generate_svg_enemies.gd` | SVG-generated, pending visual sign-off |
+| `sepulturero_hero__static.png` | Boss sprite | Concept frame kept as reference only | User boss art | Reference, not used in gameplay |
+| `peregrino_*__placeholder.png` (12 files) | Enemy frames | Peregrino: idle×2, run×4, attack×3, hurt, death×2 | `generate_svg_enemies.gd` | SVG-generated, pending visual sign-off |
+| `cuervo_*__placeholder.png` (7 files) | Enemy frames | Cuervo: idle×2, fly×2, attack×2, hurt, death | `generate_svg_enemies.gd` | SVG-generated, pending visual sign-off |
+| `dummy*__placeholder.png` (2 files) | Enemy sprites | Training dummy | Legacy generator | Active |
+| `npc_cartografo__placeholder.png` | NPC sprite | Cartógrafo Ciego / tinted bosses | Legacy generator | Active |
+| `bg_*__placeholder.png` (17 files) | Environment | 8 regions: background, midground, tile + menu | `generate_svg_environment.gd` | SVG-generated, pending sign-off |
+| `bg_boss_arena.png` | Environment | Arena del Sepulturero | `generate_svg_arena.gd` | SVG-generated, pending sign-off |
+| `prop_*__placeholder.png`, `portal__placeholder.png`, `bell__placeholder.png`, `tablet__placeholder.png` | Props | Region decoration / interactables | `generate_svg_environment.gd` | SVG-generated |
+| `slash_*__placeholder.png` (2 files) | VFX | Attack feedback | Legacy generator | Active |
+| `pickup_*`, `item_*`, `names_mask*`, `projectile_wave*`, `tile_stone*` | Items/VFX | Gameplay support | Legacy generator | Active |
 
 ## Final-art approval checklist
 
-- [ ] Native pixel art at the approved internal resolution.
-- [ ] Pixel grid aligned; no anti-aliasing.
-- [ ] Palette-compliant or documented variant.
-- [ ] Readable silhouette at 1×.
-- [ ] Complete animation and clean loop, if animated.
-- [ ] Integrated in Godot and reviewed in context.
-- [ ] Matches combat frame data, if used by combat.
+- [x] Native pixel art at the approved internal resolution.
+- [x] Pixel grid aligned; `crispEdges` + alpha threshold + palette snap.
+- [x] Palette-compliant or documented variant.
+- [ ] Readable silhouette at 1× — visual review pending.
+- [x] Complete animation set; no duplicated frames (`test_animation_library.gd`).
+- [x] Integrated in Godot (`CharacterAnimator` in `Player` / `EnemyBase`).
+- [x] Matches combat frame data (`hitbox_on` / `hitbox_off` events aligned).
 - [ ] Approved by art direction.
 
 ## Source notes
 
-- `veedor_hero__static.png` was extracted from `docs/concepts/veedor_design_sheet.png`, provided by the project owner. It is a single static frame; frame-by-frame animation is still pending.
+- The three `pixellab-*.png` files in `~/Downloads` are concept references supplied by
+  the project owner: a four-character dark-fantasy sheet, the Sepulturero character and
+  a gothic hall. They are **not** used as runtime textures. The Sepulturero rig and the
+  arena background were rewritten as SVG from those references.
+- `generate_svg_enemies.gd` and `generate_svg_characters.gd` are the source for every
+  character frame; `generate_svg_arena.gd` is the source for the boss arena.

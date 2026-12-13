@@ -6,6 +6,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Pipeline SVG → PNG y animación frame-by-frame
+
+- Todo el arte pasa a generarse como SVG y a rasterizarse con Godot (`SvgArt`), con paleta fija, `crispEdges` y threshold de alpha; se abandonan los modelos de generación de imágenes.
+- Generadores SVG para entorno (8 regiones, props, portal, menú), arena gótica del Sepulturero, Veedor, Peregrino, Cuervo y Sepulturero con rigs paramétricos de poses distintas.
+- Frames de ataque ligero y pesado del Veedor (5 + 5), slam y barrido del Sepulturero, y hoguera/recuperación del Cuervo.
+- `AnimClipLibrary` como fuente única de clips; eventos `hitbox_on` / `hitbox_off` alineados con la frame data de `AttackData`.
+- `CharacterAnimator.play_state()` con bloqueo de hurt/stagger/death; integrado en `Player` y `EnemyBase` sobre `AnimatedSprite2D`.
+- FSM → clip mapping en tiempo real; la física y las hitboxes siguen siendo deterministas y gobernadas por el FSM.
+- Animation Lab ampliado con Peregrino y Cuervo, eventos por frame y guías dinámicas de pivote, alineación, hurtbox y hitbox.
+- 5 tests unitarios nuevos: clips requeridos, ausencia de frames duplicados consecutivos, eventos de hitbox, distinción slam/barrido y bloqueo de reacciones. Suite: **46/46**.
+
 ### Iteración de feedback
 
 - Salto aumentado y geometría de plataformas corregida; nuevo test de alcanzabilidad de salas.

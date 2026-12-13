@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://resources/enemies/enemy_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://resources/attacks/attack_enemy_swipe.tres" id="2_attack"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino__placeholder.png" id="3_sprite"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino_alt__placeholder.png" id="4_sprite_alt"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino_idle_01__placeholder.png" id="3_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino_idle_02__placeholder.png" id="4_sprite_alt"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/enemies/peregrino_attack_active__placeholder.png" id="5_sprite_attack"]
 
 [resource]
 script = ExtResource("1_data")
@@ -23,5 +24,6 @@ attack_cooldown = 1.1
 stagger_time = 0.35
 sprite_texture = ExtResource("3_sprite")
 sprite_texture_alt = ExtResource("4_sprite_alt")
+sprite_attack_texture = ExtResource("5_sprite_attack")
 sprite_scale = Vector2(1, 1)
 tint = Color(1, 1, 1, 1)

@@ -21,6 +21,7 @@ var _current_id: StringName = &""
 var _current_clip: AnimationClip
 var _speed_scale: float = 1.0
 var _paused: bool = false
+var _locked: bool = false
 
 
 func _ready() -> void:
@@ -45,13 +46,33 @@ func play(animation_id: StringName, force: bool = false) -> bool:
 	if _current_clip != null and not force and clip.priority < _current_clip.priority:
 		return false
 
+	if force:
+		_locked = false
 	_current_id = animation_id
 	_current_clip = clip
+	_locked = clip.priority >= 20
 	_paused = false
 	animated_sprite.speed_scale = _speed_scale
 	animated_sprite.play(String(animation_id))
 	animation_started.emit(animation_id)
 	return true
+
+
+## Gameplay entry point. Locomotion states may replace each other freely, but
+## a locked reaction (hurt/stagger/death, priority >= 20) cannot be cut by a
+## lower-priority idle/run until its clip finishes.
+func play_state(animation_id: StringName) -> bool:
+	var clip := _clips.get(animation_id) as AnimationClip
+	if clip == null:
+		animation_missing.emit(animation_id)
+		return false
+	if _locked and _current_clip != null and clip.priority < _current_clip.priority:
+		return false
+	return play(animation_id, true)
+
+
+func is_locked() -> bool:
+	return _locked
 
 
 func play_or_hold(animation_id: StringName, force: bool = false) -> bool:
@@ -162,4 +183,6 @@ func _on_sprite_frame_changed() -> void:
 
 
 func _on_sprite_animation_finished() -> void:
+	if _current_clip != null and _current_clip.priority < 100:
+		_locked = false
 	animation_finished.emit(_current_id)

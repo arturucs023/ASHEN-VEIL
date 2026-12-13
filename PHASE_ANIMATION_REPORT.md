@@ -1,109 +1,101 @@
 # PHASE ANIMATION REPORT — ASHEN VEIL
 
-**Fase:** Sistema profesional de animaciones 2D
-**Estado:** Framework implementado y verificado; frames definitivos de jugador y jefe pendientes
+**Fase:** Pipeline SVG → PNG + animación real frame-by-frame integrada en gameplay
+**Estado:** Implementado y verificado por tests; pendiente de revisión visual humana
 **Fecha:** 2026-12-13
 **Motor:** Godot 4.8 stable
 
 ---
 
-## 1. Auditoría inicial
+## 1. cambio de enfoque de arte
 
-### Jugador
-- Nodo visual: `Sprite2D`.
-- Implementación previa: intercambio manual de texturas en `player.gd` y transformaciones procedurales (bob, squash, lean, lunge).
-- Recursos existentes: set placeholder del Veedor con 2 idle, 4 run, jump, fall, land, dodge, block, parry, hurt y 2 death.
-- Diseño proporcionado por el usuario: `veedor_hero__static.png`, **un único frame estático** extraído de la hoja de conceptos.
-- Conclusión: hay frames reales del placeholder, pero **no hay un set completo de frames del diseño proporcionado**.
+Se abandonó el uso de modelos de generación de imágenes. Todo el arte del juego se
+escribe ahora como **SVG fuente** y se rasteriza con Godot (`Image.load_svg_from_string`),
+se ajusta a una paleta fija y se guarda como **PNG de runtime**.
 
-### Jefe Sepulturero
-- Nodo visual: `Sprite2D` dentro de `EnemyBase`.
-- Implementación previa: una imagen placeholder y transformaciones procedurales; ataques definidos por frame data.
-- Diseño proporcionado por el usuario: `sepulturero_hero__static.png`, **un único frame estático**.
-- Conclusión: no existen frames de walk, attack, hurt, stagger, death o phase transition del diseño proporcionado.
+- `tools/svg_art.gd`: primitivas SVG (rect, path, polígonos, líneas), documentos con
+  `shape-rendering="crispEdges"`, rasterizado, snap de paleta y threshold de alpha.
+- `tools/generate_svg_environment.gd`: 8 regiones × fondo / midground / tile, props,
+  portal, campana, tablilla y fondo de menú.
+- `tools/generate_svg_arena.gd`: salón gótico del arena del Sepulturero (arcos, columnas,
+  rejas, antorchas y suelo de piedra), basado en la referencia del usuario.
+- `tools/generate_svg_characters.gd`: rig paramétrico del Veedor con 16 poses de
+  idle, run, salto, caída, aterrizaje, dodge, bloqueo, parry, **5 + 5 frames de ataque
+  ligero/pesado**, hurt y muerte.
+- `tools/generate_svg_enemies.gd`: rigs del Peregrino (12 poses), Cuervo (7 poses) y
+  Sepulturero (15 poses: idle, walk, slam, barrido, hurt, stagger, fase y muerte).
 
-### Arquitectura de combate
-- `EnemyBase` y `Player` usan máquinas de estados y frame data propio.
-- Las hitboxes se activan por frames de ataque, no por eventos de animación.
-- No existía un componente de animación por frames basado en `SpriteFrames`.
+Cada frame es una postura distinta del rig (miembros, arma, capa y cabeza recolocados),
+no una imagen estática repetida ni un sprite estirado.
 
 ## 2. Implementado y verificado
 
 ### Sistema de animación
-- `AnimationClip`: id, frames, fps, loop, prioridad, flag provisional y eventos por frame.
-- `AnimationSet`: colección de clips con búsqueda y detección de animaciones faltantes.
-- `CharacterAnimator`:
-  - Construye `SpriteFrames` y los aplica a `AnimatedSprite2D`.
-  - Prioridades para que hurt/death no sean interrumpidos.
-  - Señales de inicio, fin, frame, evento y animación faltante.
-  - Velocidad adjustable, pausa, avance y retroceso de frame.
-  - No duplica frames para fingir animaciones.
-- Tests unitarios del núcleo de animación: clips, eventos, sets, prioridad, fuerza y clips faltantes.
+- `AnimationClip` / `AnimationSet` / `CharacterAnimator` sobre `AnimatedSprite2D` y `SpriteFrames`.
+- `AnimClipLibrary` (`scripts/animations/anim_clip_library.gd`) es la fuente única de
+  clips de jugador, peregrino, cuervo y sepulturero, con eventos por frame alineados a
+  las ventanas de `AttackData` (`hitbox_on` / `hitbox_off`).
+- `CharacterAnimator.play_state()` permite que locomotion se reemplace libremente pero
+  bloquea hurt / stagger / death (prioridad ≥ 20) hasta que termina el clip.
+- El FSM sigue siendo la autoridad determinista de física y hitboxes; la animación es
+  la autoridad de frames y dispara feedback (pasos, windup) y guías de depuración.
+
+### Integración en gameplay
+- `Player` y `EnemyBase` usan `AnimatedSprite2D` + `CharacterAnimator`.
+- Mapeo FSM → clip:
+  - Jugador: idle, run, jump, fall, land, dodge, block, parry, hurt, death,
+    light_attack y heavy_attack.
+  - Enemigos: idle/walk, attack, hurt, stagger, death.
+  - Sepulturero: idle, walk, attack_1 (slam), attack_2 (barrido), hurt, stagger,
+    death y phase_transition al cambiar de fase.
+- Los `EnemyData` apuntan a los frames SVG (textura base, alternativa y de ataque).
 
 ### Animation Lab
-- Escena `scenes/debug/animation_lab.tscn`.
-- Selector de personaje: Veedor y Sepulturero.
-- Selector de animación disponible.
-- Play, pausa, frame anterior y frame siguiente.
-- Control de velocidad.
-- Marcador de pivote y hitbox de referencia.
-- Visualización del estado: frame actual, total, fps y aviso PROVISIONAL.
-- Lista de animaciones requeridas que faltan.
+- `scenes/debug/animation_lab.tscn` permite seleccionar Veedor, Peregrino, Cuervo y
+  Sepulturero; reproducir, pausar, avanzar/retroceder frame, cambiar velocidad.
+- Muestra por frame: número, fps, flag PROVISIONAL, animaciones requeridas faltantes y
+  el evento del frame (`hitbox_on`, `hitbox_off`, `footstep`, `windup`, `phase`).
+- Guías de pivote, alignación, hurtbox y hitbox; la hitbox se resalta cuando el evento
+  `hitbox_on` coincide con el frame mostrado.
 
-### Integración de arte
-- El jefe Sepulturero usa ahora el arte proporcionado por el usuario como frame de idle.
-- El Veedor conserva el diseño proporcionado como frame estático.
-- Los créditos e inventario de assets están documentados.
+### Verificación
+| Prueba | Resultado |
+|---|---|
+| Suite unitaria (incluye 5 tests nuevos de biblioteca de clips) | **46/46 PASS** |
+| Integración de combate | **5/5 PASS** |
+| Integración del slice | **11/11 PASS** |
+| QA audit (273 recursos, 8 mapas, nivel) | **PASS** |
+| Importación headless del editor | **Sin errores** |
 
 ## 3. Implementado provisionalmente
 
-- Movimiento visual del jugador mediante transformaciones y un único frame del diseño proporcionado.
-- Movimiento y ataques del jefe mediante transformaciones procedurales sobre un frame estático.
-- Clips del Veedor en el Animation Lab construidos con el set placeholder antiguo.
-- Todas las animaciones están marcadas como `provisional = true` cuando no tienen un set definitivo.
+- `stagger` del jugador y del Peregrino/Cuervo reutiliza el frame de `hurt` y está
+  marcado `provisional = true`. Es funcional, pero no tiene dibujo propio.
+- Los nombres de archivo conservan `__placeholder` por compatibilidad con el pipeline,
+  aunque ahora son arte SVG real, no imágenes genéricas.
+- Los jefes que reutilizan `npc_cartografo` con tint (Abadesa, Primer Veedor, etc.)
+  mantienen ese frame base; sus clips provienen de la biblioteca del Peregrino.
+- Las pistas musicales siguen pendientes de confirmación de licencia para distribución.
 
-## 4. Pendiente de recursos gráficos
+## 4. Pendiente de recursos / revisión
 
-### Jugador (diseño proporcionado)
-- idle (mínimo 2–4 frames).
-- walk.
-- run (6–8 frames).
-- jump, fall, land.
-- dodge.
-- light attack (3–5 frames).
-- heavy attack (4–6 frames).
-- block, parry.
-- hurt, stagger, death.
-
-### Sepulturero (diseño proporcionado)
-- idle.
-- walk.
-- attack 1.
-- attack 2.
-- heavy attack.
-- hurt.
-- stagger.
-- death.
-- phase transition.
-
-Formato recomendado: PNG por frame, fondo transparente, misma escala, mismo pivote en los pies, alineación estricta a la grid, paleta consistente.
+- Revisión visual humana de los frames en ventana y en contexto de combate.
+- Ajuste artístico fino del Sepulturero (el rig actual es legible a 1× pero más simple
+  que el conceptual detallado de referencia).
+- Sustituir los frames compartidos de `stagger` por poses propias.
+- Verificar que la duración percibida de los clips de ataque coincide con la frame data
+  en sensación de juego (los eventos ya están alineados estructuralmente).
 
 ## 5. No implementado
 
-- Integración completa del `CharacterAnimator` en el gameplay del jugador y del jefe.
-- Sincronización de eventos de animación con hitboxes en tiempo real (el combate sigue usando frame data propio).
-- Animaciones definitivas frame-by-frame de los diseños proporcionados.
-- Verificación visual humana de las animaciones.
+- Captura de animación desde arte externo (el usuario pidió explícitamente no usar
+  modelos de generación de imágenes).
+- Doblaje / audio por frame específico más allá de los SFX ya existentes.
 
-## 6. Pruebas
+## 6. Conclusión
 
-| Prueba | Resultado |
-|---|---|
-| Suite unitaria | **41/41 PASS** |
-| Integración de combate | **5/5 PASS** |
-| Integración del slice | **10/10 PASS** |
-| Animation Lab arranca en headless | **Sin errores** |
-
-## 7. Conclusión
-
-El sistema técnico de animación está implementado y probado, y el Animation Lab permite inspeccionar clips reales. No se declara terminada ninguna animación de los diseños proporcionados: solo existe un frame estático de cada uno. Para completarlas se necesitan los frames listados en la sección 4.
+El arte del juego se genera íntegramente desde SVG, se convierte a PNG y se usa en
+runtime. Las animaciones del Veedor, el Peregrino, el Cuervo y el Sepulturero son
+frame-by-frame reales, están integradas en el combate y se pueden inspeccionar en el
+Animation Lab con eventos y hitboxes alineados. Lo que queda es pulido artístico y
+validación visual humana, no implementación técnica.
