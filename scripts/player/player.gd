@@ -78,6 +78,7 @@ const TEX_SLASH_HEAVY := preload("res://assets/art/vfx/slash_heavy__placeholder.
 @onready var health: HealthComponent = $HealthComponent
 @onready var stamina: StaminaComponent = $StaminaComponent
 @onready var interaction_sensor: Area2D = $InteractionSensor
+@onready var camera: Camera2D = $Camera2D
 
 var state: State = State.IDLE
 var state_time: float = 0.0
@@ -101,6 +102,9 @@ var _weapon_name: String = "Voz Quebrada"
 var _armor_name: String = "Manto del Veedor"
 var _weapon_data: WeaponData
 var _armor_data: ArmorData
+var _footstep_timer: float = 0.0
+var _shake_time: float = 0.0
+var _shake_strength: float = 0.0
 
 
 func _ready() -> void:
@@ -159,6 +163,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_visuals(delta)
+	_update_camera_shake()
 
 
 func _read_buffered_input() -> void:
@@ -226,6 +231,7 @@ func _state_fall(delta: float) -> void:
 	velocity.y += gravity * delta
 
 	if is_on_floor():
+		GameServices.play_sfx(self, &"land")
 		_change_state(State.LAND)
 		return
 	if _action_buffer.consume(&"light_attack"):
@@ -325,6 +331,7 @@ func _try_start_action() -> bool:
 	if _jump_buffer.consume(&"jump") and _coyote_timer > 0.0:
 		velocity.y = jump_velocity
 		_change_state(State.JUMP)
+		GameServices.play_sfx(self, &"jump")
 		return true
 	return false
 
@@ -332,6 +339,7 @@ func _try_start_action() -> bool:
 func _start_dodge() -> void:
 	_change_state(State.DODGE)
 	velocity.x = facing * dodge_speed
+	GameServices.play_sfx(self, &"dodge")
 
 
 func _start_parry() -> void:
@@ -351,6 +359,7 @@ func _start_attack(attack: AttackData) -> void:
 	_attack_hit_active = false
 	_combo_queued = false
 	_change_state(State.ATTACK)
+	GameServices.play_sfx(self, &"swing_heavy" if attack.tags.has(&"heavy") else &"swing_light")
 
 
 func _update_attack_frame() -> void:
@@ -400,6 +409,8 @@ func receive_hit(packet: DamagePacket) -> bool:
 
 	if _parry_active:
 		GameServices.request_hitstop(self, 8)
+		GameServices.play_sfx(self, &"parry")
+		_shake_camera(2.0, 0.12)
 		stamina.spend(parry_stamina_cost * 0.5)
 		if packet.source != null and packet.source.has_method("on_parried"):
 			packet.source.on_parried()
@@ -416,6 +427,8 @@ func receive_hit(packet: DamagePacket) -> bool:
 			var applied := incoming if guard_broken else CombatResolver.blocked_damage(incoming, stamina.current_stamina)
 			health.apply_damage(applied)
 			GameServices.request_hitstop(self, maxi(packet.hitstop_frames, 3))
+			GameServices.play_sfx(self, &"block")
+			_shake_camera(1.5, 0.08)
 			if guard_broken:
 				_change_state(State.HURT)
 			return true
@@ -423,6 +436,8 @@ func receive_hit(packet: DamagePacket) -> bool:
 	health.apply_damage(incoming)
 	velocity = packet.knockback
 	GameServices.request_hitstop(self, packet.hitstop_frames)
+	GameServices.play_sfx(self, &"hit_flesh")
+	_shake_camera(2.5, 0.15)
 	_change_state(State.HURT)
 	return true
 
@@ -434,6 +449,8 @@ func on_parried() -> void:
 
 func _on_hit_landed(_hurtbox: Hurtbox, packet: DamagePacket) -> void:
 	GameServices.request_hitstop(self, packet.hitstop_frames)
+	GameServices.play_sfx(self, &"hit_flesh")
+	_shake_camera(1.5, 0.08)
 
 
 func _on_health_died() -> void:
@@ -616,6 +633,23 @@ func _use_consumable() -> void:
 		health.heal(35)
 
 
+func _update_camera_shake() -> void:
+	if _shake_time > 0.0:
+		var delta := get_physics_process_delta_time()
+		_shake_time = maxf(_shake_time - delta, 0.0)
+		_shake_strength = move_toward(_shake_strength, 0.0, 18.0 * delta)
+		camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake_strength
+	else:
+		camera.offset = Vector2.ZERO
+
+
+func _shake_camera(strength: float, duration: float) -> void:
+	if not GameServices.effect_enabled(self, "screen_shake"):
+		return
+	_shake_strength = maxf(_shake_strength, strength)
+	_shake_time = maxf(_shake_time, duration)
+
+
 func _update_visuals(delta: float) -> void:
 	sprite.flip_h = facing < 0
 	weapon_pivot.scale.x = facing
@@ -630,6 +664,10 @@ func _update_visuals(delta: float) -> void:
 				_run_anim_time = 0.0
 				_run_frame = (_run_frame + 1) % TEX_RUN.size()
 			sprite.texture = TEX_RUN[_run_frame]
+			_footstep_timer -= delta
+			if _footstep_timer <= 0.0:
+				_footstep_timer = 0.24
+				GameServices.play_sfx(self, &"footstep", 0.15)
 		State.JUMP:
 			sprite.texture = TEX_JUMP
 		State.FALL:

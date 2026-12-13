@@ -59,6 +59,7 @@ var _boss: EnemyBase
 var _current_room_id: StringName = &""
 var _death_in_progress: bool = false
 var _enemy_counter: int = 0
+var _boss_music_active: bool = false
 
 
 func _ready() -> void:
@@ -80,6 +81,7 @@ func _ready() -> void:
 	var game_state := get_node_or_null("/root/GameState")
 	if game_state != null:
 		game_state.set_playtime_tracking(true)
+	GameServices.play_ambience(self, region_id)
 
 
 func _process(_delta: float) -> void:
@@ -104,6 +106,26 @@ func _process(_delta: float) -> void:
 		var game_state := get_node_or_null("/root/GameState")
 		_player.global_position = game_state.checkpoint_position if game_state != null else Vector2(72.0, 1024.0)
 		_player.velocity = Vector2.ZERO
+
+	_update_boss_music()
+
+
+func _update_boss_music() -> void:
+	var boss_near := false
+	for node in get_tree().get_nodes_in_group("boss"):
+		var boss := node as EnemyBase
+		if boss == null or boss.state == EnemyBase.State.DEAD or boss.state == EnemyBase.State.PATROL:
+			continue
+		if boss.global_position.distance_to(_player.global_position) < 420.0:
+			boss_near = true
+			break
+
+	if boss_near and not _boss_music_active:
+		_boss_music_active = true
+		GameServices.play_boss_music(self)
+	elif not boss_near and _boss_music_active:
+		_boss_music_active = false
+		GameServices.stop_boss_music(self)
 
 
 func _index_rooms() -> void:
@@ -402,6 +424,7 @@ func _on_player_died() -> void:
 		_spawn_names_mask(game_state.lost_names_position)
 
 	_death_overlay.show_death()
+	GameServices.play_sfx(self, &"death")
 	await get_tree().create_timer(1.8).timeout
 	_death_overlay.hide_death()
 

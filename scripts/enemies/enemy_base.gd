@@ -203,6 +203,7 @@ func _start_attack(attack: AttackData) -> void:
 	_current_attack = attack
 	_hitbox_active = false
 	_change_state(State.WINDUP)
+	GameServices.play_sfx(self, &"swing_heavy", 0.12)
 
 
 func _spawn_projectile() -> void:
@@ -221,6 +222,7 @@ func _spawn_projectile() -> void:
 		_current_attack.knockback,
 		_current_attack.hitstop_frames
 	)
+	GameServices.play_sfx(self, &"projectile")
 
 
 func _choose_attack(distance: float) -> AttackData:
@@ -269,6 +271,7 @@ func receive_hit(packet: DamagePacket) -> bool:
 	_poise_damage += packet.poise_damage
 	velocity += packet.knockback * 0.25
 	_flash()
+	GameServices.play_sfx(self, &"hit_flesh", 0.14)
 
 	if _poise_damage >= (data.poise if data != null else 20):
 		_poise_damage = 0
@@ -282,6 +285,8 @@ func on_parried() -> void:
 
 
 func _flash() -> void:
+	if not GameServices.effect_enabled(self, "flashes"):
+		return
 	sprite.modulate = Color(1.8, 1.3, 1.3)
 	var tween := create_tween()
 	tween.tween_property(sprite, "modulate", data.tint if data != null else Color.WHITE, 0.18)
@@ -312,6 +317,9 @@ func _on_health_died() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	sprite.visible = false
+
+	if is_boss:
+		GameServices.play_sfx(self, &"death", 0.1)
 
 	if data != null:
 		var game_state := get_node_or_null("/root/GameState")

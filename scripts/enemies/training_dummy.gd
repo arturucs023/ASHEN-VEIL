@@ -91,6 +91,8 @@ func on_parried() -> void:
 
 
 func _flash() -> void:
+	if not GameServices.effect_enabled(self, "flashes"):
+		return
 	sprite.modulate = Color(1.6, 1.2, 1.2)
 	var tween := create_tween()
 	tween.tween_property(sprite, "modulate", Color.WHITE, 0.16)

@@ -48,4 +48,5 @@ func interact(player: Node) -> void:
 		if material_data != null or consumable != null:
 			game_state.add_item(item_id, 1)
 
+	GameServices.play_sfx(self, &"pickup")
 	queue_free()

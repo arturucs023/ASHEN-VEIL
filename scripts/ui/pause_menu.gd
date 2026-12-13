@@ -1,8 +1,9 @@
 extends CanvasLayer
 
 ## Functional pause menu for the slice: inventory, equipment, attributes,
-## map and system actions. Built in code to keep the UI data-driven and easy
-## to iterate while the final pixel-art theme is still pending.
+## journal, map, settings and system actions.
+
+const SETTINGS_SCENE := preload("res://scenes/ui/settings_panel.tscn")
 
 const ATTRIBUTES := [
 	{"id": &"vitality", "label": "Vitalidad"},
@@ -100,6 +101,7 @@ func _build_ui() -> void:
 		{"id": &"attributes", "label": "Atributos"},
 		{"id": &"journal", "label": "Diario"},
 		{"id": &"map", "label": "Mapa"},
+		{"id": &"settings", "label": "Ajustes"},
 		{"id": &"system", "label": "Sistema"},
 	]:
 		var button := Button.new()
@@ -151,6 +153,8 @@ func _refresh() -> void:
 			_build_journal()
 		&"map":
 			_build_map()
+		&"settings":
+			_build_settings()
 		&"system":
 			_build_system()
 
@@ -330,6 +334,11 @@ func _build_map() -> void:
 	var room := LevelLayout.get_room(region_id, current)
 	if not room.is_empty():
 		_add_label("Sala actual: %s" % room["name"], 11, Color(0.7, 0.66, 0.58, 1.0))
+
+
+func _build_settings() -> void:
+	var panel := SETTINGS_SCENE.instantiate()
+	_content.add_child(panel)
 
 
 func _build_system() -> void:

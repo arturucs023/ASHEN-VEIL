@@ -16,6 +16,16 @@ var _opened_at_msec: int = 0
 func _ready() -> void:
 	add_to_group("dialogue_ui")
 	panel.visible = false
+	_apply_text_scale()
+	var settings := get_node_or_null("/root/Settings")
+	if settings != null and settings.has_signal("changed"):
+		settings.changed.connect(_apply_text_scale)
+
+
+func _apply_text_scale() -> void:
+	var settings := get_node_or_null("/root/Settings")
+	var large: bool = settings != null and bool(settings.large_text)
+	text_label.add_theme_font_size_override("font_size", 16 if large else 13)
 
 
 func is_open() -> bool:

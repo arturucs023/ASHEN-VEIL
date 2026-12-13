@@ -8,7 +8,28 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Próximo
 
-- Fase 7: arte definitivo y sustitución de placeholders.
+- Fase 10: QA y optimización.
+
+## [0.9.0] - 2026-12-13
+
+### Añadido
+
+- Generador procedural de SFX, ambientes y música de jefe.
+- AudioManager con buses, pool de SFX, variación de pitch y música de jefe.
+- SFX integrados en combate, mundo, pickups, checkpoint y muerte.
+- Camera shake en impactos y defensa.
+- SettingsManager persistente.
+- Panel de ajustes reutilizable en pausa y menú principal.
+- Volúmenes por bus, pantalla completa y opciones de accesibilidad.
+- Remapeo de controles para 11 acciones.
+- Texto grande en diálogos y toggles de sacudida/destellos.
+- Tests de serialización de remapes.
+
+### Corregido
+
+- Preloads de audio antes de la importación inicial de WAV.
+- Captura inmediata del input al remapear.
+- Eliminación del binding del otro dispositivo al remapear.
 
 ## [0.7.0] - 2026-12-13
 

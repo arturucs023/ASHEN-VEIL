@@ -29,4 +29,5 @@ func interact(player: Node) -> void:
 	if save_manager != null:
 		save_manager.save_game(1)
 
+	GameServices.play_sfx(self, &"checkpoint")
 	rested.emit()

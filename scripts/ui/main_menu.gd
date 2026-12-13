@@ -4,7 +4,9 @@ extends Control
 
 @onready var continue_button: Button = $Center/VBox/ContinueButton
 @onready var new_game_button: Button = $Center/VBox/NewGameButton
+@onready var options_button: Button = $Center/VBox/OptionsButton
 @onready var quit_button: Button = $Center/VBox/QuitButton
+@onready var settings_overlay: CanvasLayer = $SettingsOverlay
 
 
 func _ready() -> void:
@@ -12,6 +14,7 @@ func _ready() -> void:
 	continue_button.disabled = save_manager == null or not save_manager.has_save(1)
 	continue_button.pressed.connect(_on_continue_pressed)
 	new_game_button.pressed.connect(_on_new_game_pressed)
+	options_button.pressed.connect(_on_options_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	continue_button.grab_focus()
 
@@ -36,3 +39,8 @@ func _on_new_game_pressed() -> void:
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
+
+
+func _on_options_pressed() -> void:
+	if settings_overlay != null and settings_overlay.has_method("open"):
+		settings_overlay.open()

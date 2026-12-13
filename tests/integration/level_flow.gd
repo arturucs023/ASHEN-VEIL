@@ -184,7 +184,7 @@ func _test_pause_menu_and_progression() -> void:
 	_check(pause_menu != null, "No se encontró el menú de pausa.")
 	if pause_menu != null:
 		pause_menu._open()
-		for tab in [&"inventory", &"equipment", &"attributes", &"journal", &"map", &"system"]:
+		for tab in [&"inventory", &"equipment", &"attributes", &"journal", &"map", &"settings", &"system"]:
 			pause_menu._set_tab(tab)
 		pause_menu._close()
 

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_overlay.tscn" id="2_settings"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -56,6 +57,10 @@ text = "Continuar"
 custom_minimum_size = Vector2(220, 34)
 text = "Nueva partida"
 
+[node name="OptionsButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(220, 34)
+text = "Opciones"
+
 [node name="QuitButton" type="Button" parent="Center/VBox"]
 custom_minimum_size = Vector2(220, 34)
 text = "Salir"
@@ -69,3 +74,5 @@ theme_override_colors/font_color = Color(0.35, 0.33, 0.3, 1)
 theme_override_font_sizes/font_size = 9
 text = "Vertical slice · Fase 2"
 horizontal_alignment = 1
+
+[node name="SettingsOverlay" parent="." instance=ExtResource("2_settings")]
