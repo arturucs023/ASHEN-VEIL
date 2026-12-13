@@ -72,7 +72,15 @@ func play_sfx(sfx_id: StringName, pitch_variation: float = 0.04) -> void:
 
 
 func play_region_music(_region_id: StringName) -> void:
+	# The menu track lives on the Music player; stop it before exploration starts.
+	if _current_music == &"menu":
+		_current_music = &""
+		_music_player.stop()
+	if _current_music == &"boss":
+		return
+
 	if _region_player.playing and _region_player.stream == EXPLORATION_MUSIC:
+		_region_player.stream_paused = false
 		return
 	_current_region_music = &"exploration"
 	_region_player.stream = EXPLORATION_MUSIC
@@ -83,6 +91,8 @@ func play_region_music(_region_id: StringName) -> void:
 func play_boss_music() -> void:
 	if _current_music == &"boss" and _music_player.playing:
 		return
+	if _current_music == &"menu":
+		_music_player.stop()
 	_current_music = &"boss"
 	_music_player.stream = BOSS_MUSIC
 	_music_player.play()
@@ -90,7 +100,7 @@ func play_boss_music() -> void:
 
 
 func stop_boss_music() -> void:
-	if _current_music == &"":
+	if _current_music != &"boss":
 		return
 	_current_music = &""
 	_music_player.stop()
@@ -120,6 +130,18 @@ func get_bus_volume(bus_name: String) -> float:
 	if index < 0:
 		return 1.0
 	return db_to_linear(AudioServer.get_bus_volume_db(index))
+
+
+func current_music_id() -> StringName:
+	return _current_music
+
+
+func is_music_playing() -> bool:
+	return _music_player != null and _music_player.playing
+
+
+func is_region_music_playing() -> bool:
+	return _region_player != null and _region_player.playing and not _region_player.stream_paused
 
 
 func _on_region_music_finished() -> void:

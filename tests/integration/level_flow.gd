@@ -45,6 +45,7 @@ func _run() -> void:
 		await _test_shortcut()
 		await _test_pause_menu_and_progression()
 		await _test_narrative()
+		await _test_audio_transitions()
 		await _test_death_loop()
 
 	_save_manager.delete_save(1)
@@ -249,6 +250,27 @@ func _test_narrative() -> void:
 		ending_ui._close()
 
 
+func _test_audio_transitions() -> void:
+	var audio = get_node("/root/Audio")
+	audio.play_menu_music()
+	await get_tree().process_frame
+	_check(audio.current_music_id() == &"menu", "La música de menú no arrancó.")
+
+	audio.play_region_music(&"marchitas")
+	await get_tree().process_frame
+	_check(audio.current_music_id() == &"", "La música de menú debe detenerse al entrar al juego.")
+	_check(not audio.is_music_playing(), "El reproductor de música de menú sigue sonando.")
+	_check(audio.is_region_music_playing(), "La música de exploración no arrancó.")
+
+	audio.play_boss_music()
+	await get_tree().process_frame
+	_check(audio.current_music_id() == &"boss", "La música de jefe no arrancó.")
+
+	audio.stop_boss_music()
+	_check(audio.current_music_id() == &"", "La música de jefe no se detuvo.")
+	_check(audio.is_region_music_playing(), "La exploración no se reanudó tras el jefe.")
+
+
 func _test_death_loop() -> void:
 	_player.global_position = _game_state.checkpoint_position
 	_game_state.player_names = 50
@@ -276,8 +298,8 @@ func _check(condition: bool, message: String) -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("  PASS  level_flow (entities, boss phase, AI, ranged AI, checkpoint/save, pickups, shortcut, pause/progression, narrative, death)")
-		print("Integration tests: 10 passed | 0 failed")
+		print("  PASS  level_flow (entities, boss phase, AI, ranged AI, checkpoint/save, pickups, shortcut, pause/progression, narrative, audio transitions, death)")
+		print("Integration tests: 11 passed | 0 failed")
 		get_tree().quit(0)
 	else:
 		print("Integration tests: 0 passed | %d failed" % _failures.size())
